@@ -1,0 +1,2070 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Números de Fibonacci — Con Vale Muriel</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Patrick+Hand&family=Rubik+Bubbles&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ink: #1e1e24;
+      --cream-bg: #fcf4dc;
+      --cream-card: #fff8e7;
+      --grid-soft: rgba(224, 198, 148, 0.72);
+      --peach: #fca378;
+      --peach-deep: #f2845c;
+      --butter: #ffe58f;
+      --mint: #c9e29b;
+      --lavender: #d6c5eb;
+      --sky: #bdd7e7;
+      --blush: #f7b8c8;
+      --sage: #2d8a56;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Patrick Hand', cursive, sans-serif;
+      color: var(--ink);
+      background-color: #f4e7c5;
+      overflow-x: hidden;
+    }
+
+    /* Fondo crema cálido cuadriculado pastel (sin blanco puro) */
+    .notebook-bg {
+      background-color: var(--cream-bg);
+      background-image:
+        linear-gradient(to right, var(--grid-soft) 1.5px, transparent 1.5px),
+        linear-gradient(to bottom, var(--grid-soft) 1.5px, transparent 1.5px);
+      background-size: 34px 34px;
+    }
+
+    .font-display {
+      font-family: 'Fredoka', cursive, sans-serif;
+    }
+
+    .font-bubble {
+      font-family: 'Rubik Bubbles', 'Fredoka', cursive, sans-serif;
+    }
+
+    .font-cute {
+      font-family: 'Patrick Hand', cursive, sans-serif;
+    }
+
+    .doodle-card {
+      background: rgba(255, 249, 234, 0.96);
+      border: 2.5px solid var(--ink);
+      box-shadow: 4px 5px 0px rgba(30, 30, 36, 0.16);
+      border-radius: 24px;
+    }
+
+    .cute-panel {
+      background: #fffdf7;
+      border: 2.5px solid var(--ink);
+      box-shadow: 4px 5px 0px rgba(30, 30, 36, 0.13);
+      border-radius: 28px;
+    }
+
+    /* Marco tierno con borde punteado lila */
+    .kawaii-dashed-box {
+      background: #fffdf8;
+      border: 4px solid #ffe28a;
+      outline: 3px dashed #d6bce8;
+      outline-offset: -10px;
+      border-radius: 32px;
+      box-shadow: 0 8px 20px rgba(224, 185, 120, 0.2);
+    }
+
+    /* Tipografía tierna limpia, gruesa y con sombra suave estilo sticker */
+    .title-cute {
+      color: #fca378;
+      -webkit-text-stroke: 2px #e67e51;
+      paint-order: stroke fill;
+      text-shadow:
+        0 4px 0 #e67e51,
+        0 9px 22px rgba(30, 30, 36, 0.14);
+      letter-spacing: 0.01em;
+    }
+
+    .cover-creator-badge {
+      background: linear-gradient(135deg, #ffe58f 0%, #ffd269 100%);
+      border: 2.5px solid var(--ink);
+      box-shadow: 0 4px 0 var(--ink), 0 10px 20px rgba(242, 132, 92, 0.22);
+      color: var(--ink);
+    }
+
+    .cover-title-halo {
+      background: radial-gradient(circle, rgba(255, 250, 232, 0.92) 0%, rgba(255, 248, 231, 0.68) 58%, rgba(252, 244, 220, 0) 80%);
+    }
+
+    .subtitle-cute {
+      background-color: #ffe58f;
+      border: 2.5px solid var(--ink);
+      box-shadow: 3px 4px 0px #1e1e24;
+      color: var(--ink);
+    }
+
+    .slide-enter {
+      animation: fadeSlide 0.28s ease-out;
+    }
+
+    @keyframes fadeSlide {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Contenedor que reserva el tamaño exacto escalado en proporción 16:9 */
+    .stage-viewport {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      flex-shrink: 0;
+    }
+
+    /* Lienzo fijo 16:9 (1280 x 720) que escala proporcionalmente en cualquier pantalla */
+    .slide-stage {
+      width: 1280px;
+      height: 720px;
+      aspect-ratio: 16 / 9;
+      position: absolute;
+      top: 0;
+      left: 0;
+      transform-origin: top left;
+      overflow: hidden;
+    }
+
+    /* Garantizar distribución panorámica 16:9 incluso en paneles de vista previa estrechos */
+    .slide-stage .lg\:grid-cols-12 { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+    .slide-stage .lg\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .slide-stage .md\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .slide-stage .md\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .slide-stage .sm\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .slide-stage .sm\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .slide-stage .lg\:col-span-5 { grid-column: span 5 / span 5; }
+    .slide-stage .lg\:col-span-6 { grid-column: span 6 / span 6; }
+    .slide-stage .lg\:col-span-7 { grid-column: span 7 / span 7; }
+    .slide-stage .md\:col-span-2 { grid-column: span 2 / span 2; }
+    .slide-stage .sm\:inline-block { display: inline-block; }
+    .slide-stage .lg\:text-5xl { font-size: 2.75rem; line-height: 1.1; }
+    .slide-stage .sm\:text-2xl { font-size: 1.5rem; line-height: 2rem; }
+    .slide-stage .sm\:text-xl { font-size: 1.25rem; line-height: 1.75rem; }
+    .slide-stage .sm\:text-lg { font-size: 1.125rem; line-height: 1.65rem; }
+    .slide-stage .sm\:text-base { font-size: 1rem; line-height: 1.5rem; }
+
+    /* Modo grabación limpia 16:9 */
+    body.recording-mode header,
+    body.recording-mode footer {
+      display: none !important;
+    }
+
+    body.recording-mode #touchZone {
+      padding: 8px !important;
+    }
+  </style>
+</head>
+<body class="notebook-bg h-screen overflow-hidden flex flex-col justify-between select-none sm:select-auto">
+
+  <!-- Barra superior de navegación de diapositivas -->
+  <header class="w-full bg-[#fcf4dc]/95 backdrop-blur border-b-2 border-[#1e1e24] px-3 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-2 z-30 shrink-0">
+    <div class="flex items-center gap-2.5">
+      <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-[#fca378] text-[#1e1e24] font-display font-bold border-2 border-[#1e1e24] text-sm">
+        ♥
+      </span>
+      <span class="font-display font-bold text-sm sm:text-base text-[#1e1e24] truncate">
+        Números de Fibonacci
+      </span>
+      <span class="px-2 py-0.5 rounded-full bg-[#c9e29b] border-2 border-[#1e1e24] font-display text-xs font-bold text-[#1e1e24]">
+        16:9
+      </span>
+    </div>
+
+    <!-- Selector rápido de diapositiva -->
+    <div class="flex items-center gap-1.5 sm:gap-2 font-cute">
+      <button
+        id="prevBtn"
+        type="button"
+        aria-label="Diapositiva anterior"
+        class="px-3 py-1 rounded-2xl bg-[#fff8e7] hover:bg-[#ffe58f] active:translate-y-0.5 text-[#1e1e24] font-bold text-base border-2 border-[#1e1e24] transition cursor-pointer"
+      >
+        ← Anterior
+      </button>
+
+      <div class="px-3 py-1 rounded-2xl bg-[#bdd7e7]/65 border-2 border-[#1e1e24] text-sm sm:text-base font-bold text-[#1e1e24]">
+        <span id="slideCounter">1 / 25</span>
+      </div>
+
+      <select
+        id="slideJump"
+        aria-label="Ir a diapositiva"
+        class="hidden md:block px-2.5 py-1 rounded-2xl bg-[#fff8e7] text-[#1e1e24] font-bold text-sm sm:text-base border-2 border-[#1e1e24] cursor-pointer"
+      ></select>
+
+      <button
+        id="nextBtn"
+        type="button"
+        aria-label="Siguiente diapositiva"
+        class="px-3 py-1 rounded-2xl bg-[#fca378] hover:bg-[#ffe58f] active:translate-y-0.5 text-[#1e1e24] font-bold text-base border-2 border-[#1e1e24] transition cursor-pointer"
+      >
+        Siguiente →
+      </button>
+
+      <button
+        id="recordModeBtn"
+        type="button"
+        title="Maximizar lienzo 16:9 para grabar"
+        class="px-3 py-1 rounded-2xl bg-[#d6c5eb] hover:bg-[#ffe58f] active:translate-y-0.5 text-[#1e1e24] font-bold text-sm sm:text-base border-2 border-[#1e1e24] transition cursor-pointer"
+      >
+        ⛶ Modo 16:9
+      </button>
+    </div>
+  </header>
+
+  <!-- Escenario principal centrado con relación exacta 16:9 -->
+  <main id="touchZone" class="flex-1 min-h-0 w-full flex items-center justify-center p-2 sm:p-4 overflow-hidden relative">
+    <button
+      id="exitRecordBtn"
+      type="button"
+      class="hidden fixed top-3 right-3 z-50 px-3 py-1 rounded-full bg-[#fff8e7]/90 hover:bg-[#ffe58f] text-[#1e1e24] font-cute font-bold text-sm border-2 border-[#1e1e24] shadow cursor-pointer opacity-40 hover:opacity-100 transition"
+    >
+      ✕ Salir (Esc)
+    </button>
+
+    <div id="stageViewport" class="stage-viewport">
+      <div id="slideContainer" class="slide-stage doodle-card notebook-bg px-10 py-7 flex flex-col justify-between">
+        <!-- El contenido de cada diapositiva se inyecta aquí -->
+      </div>
+    </div>
+  </main>
+
+  <!-- Pie minimalista con atajos -->
+  <footer class="w-full bg-[#fcf4dc]/95 border-t border-[#e2cfa6] px-4 py-1.5 text-center text-sm text-slate-700 font-cute shrink-0">
+    Formato <strong>16:9</strong> · Usa las flechas <kbd class="px-1.5 py-0.5 bg-[#fff8e7] border border-slate-500 rounded font-bold">←</kbd> <kbd class="px-1.5 py-0.5 bg-[#fff8e7] border border-slate-500 rounded font-bold">→</kbd> o el botón <strong>Modo 16:9</strong> para grabar.
+  </footer>
+
+  <script>
+    /**
+     * Manchas pastel suaves en las 4 esquinas para las diapositivas internas
+     */
+    const PASTEL_BLOBS = `
+      <svg class="pointer-events-none absolute -top-10 -left-10 w-48 h-48 sm:w-64 sm:h-64 z-0 opacity-90" viewBox="0 0 200 200" aria-hidden="true">
+        <path fill="#b8d0df" d="M48,-68C62,-59,73,-44,79,-28C85,-12,86,6,80,22C74,38,61,52,46,62C31,72,14,78,-3,79C-20,80,-38,76,-52,66C-66,56,-76,40,-80,23C-84,6,-82,-12,-74,-28C-66,-44,-52,-58,-37,-67C-22,-76,-6,-80,10,-79C26,-78,34,-77,48,-68Z" transform="translate(90 90)" />
+      </svg>
+      <svg class="pointer-events-none absolute -top-10 -right-10 w-44 h-44 sm:w-56 sm:h-56 z-0 opacity-90" viewBox="0 0 200 200" aria-hidden="true">
+        <path fill="#ffe28a" d="M42,-60C55,-52,66,-41,72,-27C78,-13,79,4,74,19C69,34,58,47,45,56C32,65,16,70,0,71C-16,72,-33,69,-46,60C-59,51,-68,36,-73,20C-78,4,-79,-13,-73,-28C-67,-43,-54,-56,-40,-64C-26,-72,-11,-75,3,-74C17,-73,29,-68,42,-60Z" transform="translate(112 86)" />
+      </svg>
+      <svg class="pointer-events-none absolute -bottom-12 -left-10 w-44 h-44 sm:w-56 sm:h-56 z-0 opacity-90" viewBox="0 0 200 200" aria-hidden="true">
+        <path fill="#cde09b" d="M44,-62C58,-54,70,-42,76,-27C82,-12,82,6,76,22C70,38,58,52,44,61C30,70,13,74,-4,75C-21,76,-38,73,-52,63C-66,53,-77,37,-81,20C-85,3,-82,-15,-74,-30C-66,-45,-53,-57,-39,-65C-25,-73,-10,-77,4,-76C18,-75,30,-70,44,-62Z" transform="translate(86 118)" />
+      </svg>
+      <svg class="pointer-events-none absolute -bottom-10 -right-10 w-48 h-48 sm:w-64 sm:h-64 z-0 opacity-90" viewBox="0 0 200 200" aria-hidden="true">
+        <path fill="#dcc6e8" d="M46,-65C60,-57,71,-44,77,-29C83,-14,84,3,79,19C74,35,63,49,49,59C35,69,18,75,1,76C-16,77,-33,73,-47,64C-61,55,-72,41,-78,25C-84,9,-85,-9,-79,-25C-73,-41,-60,-55,-45,-63C-30,-71,-13,-73,3,-73C19,-73,32,-73,46,-65Z" transform="translate(114 114)" />
+      </svg>
+    `;
+
+    /**
+     * Ilustraciones tiernas estilo mochi (idénticas al diseño aprobado de la serie)
+     */
+    const CUTE_ART = {
+      coverBlobs: `
+        <svg class="pointer-events-none absolute -top-10 -left-10 w-56 h-56 sm:w-72 sm:h-72 z-0" viewBox="0 0 200 200" aria-hidden="true">
+          <path fill="#d8c3e8" d="M46.5,-66.8C60.7,-58.6,73,-46.3,79.5,-31.4C86,-16.5,86.7,1,81.4,16.7C76.1,32.4,64.8,46.3,51.2,56.8C37.6,67.3,21.7,74.4,4.9,76.4C-11.9,78.4,-29.6,75.3,-43.9,66.2C-58.2,57.1,-69.1,42,-74.8,25.1C-80.5,8.2,-81,-10.5,-74.4,-26.4C-67.8,-42.3,-54.1,-55.4,-39.1,-63.7C-24.1,-72,-7.8,-75.5,8.3,-75.6C24.4,-75.7,32.3,-75,46.5,-66.8Z" transform="translate(92 92)" />
+        </svg>
+        <svg class="pointer-events-none absolute -top-8 -right-8 w-44 h-44 sm:w-56 sm:h-56 z-0" viewBox="0 0 200 200" aria-hidden="true">
+          <path fill="#cde09b" d="M40.5,-58.7C53.2,-51.2,64.7,-41.2,71.2,-28.6C77.7,-16,79.2,-0.8,75.3,13.1C71.4,27,62.1,39.6,50.5,49.4C38.9,59.2,25,66.2,10.1,69.5C-4.8,72.8,-20.7,72.4,-34.6,66.1C-48.5,59.8,-60.4,47.6,-67.4,33.1C-74.4,18.6,-76.5,1.8,-72.5,-13.4C-68.5,-28.6,-58.4,-42.2,-45.8,-50C-33.2,-57.8,-18.1,-59.8,-2.4,-56.5C13.3,-53.2,27.8,-66.2,40.5,-58.7Z" transform="translate(112 84)" />
+        </svg>
+        <svg class="pointer-events-none absolute -bottom-10 -left-10 w-48 h-48 sm:w-64 sm:h-64 z-0" viewBox="0 0 200 200" aria-hidden="true">
+          <path fill="#ffe28a" d="M43.8,-61.4C57.5,-53.3,69.8,-42.2,76.1,-28.4C82.4,-14.6,82.7,1.9,77.6,16.8C72.5,31.7,62,45,49.2,54.8C36.4,64.6,21.3,70.9,5.5,72.6C-10.3,74.3,-26.8,71.4,-40.7,63.3C-54.6,55.2,-65.9,41.9,-72.1,26.5C-78.3,11.1,-79.4,-6.4,-73.7,-21.4C-68,-36.4,-55.5,-48.9,-41.4,-57.3C-27.3,-65.7,-11.6,-70,2.2,-73C16,-76,30.1,-69.5,43.8,-61.4Z" transform="translate(84 118)" />
+        </svg>
+        <svg class="pointer-events-none absolute -bottom-10 -right-10 w-56 h-56 sm:w-72 sm:h-72 z-0" viewBox="0 0 200 200" aria-hidden="true">
+          <path fill="#b8d0df" d="M46.2,-65.3C59.8,-57.4,70.7,-44.5,76.8,-29.6C82.9,-14.7,84.2,2.2,79.5,17.5C74.8,32.8,64.1,46.5,51,56.6C37.9,66.7,22.4,73.2,6.2,74.9C-10,76.6,-26.9,73.5,-41.2,65.3C-55.5,57.1,-67.2,43.8,-73.6,28.3C-80,12.8,-81.1,-4.9,-75.4,-20.2C-69.7,-35.5,-57.2,-48.4,-43.1,-56.5C-29,-64.6,-13.3,-67.9,1.6,-70.1C16.5,-72.3,32.6,-73.2,46.2,-65.3Z" transform="translate(115 115)" />
+        </svg>
+      `,
+
+      coverAlarmAndPad: `
+        <svg class="w-36 h-28 sm:w-52 sm:h-40 lg:w-60 lg:h-44 overflow-visible" viewBox="0 0 230 170" aria-hidden="true">
+          <g transform="translate(8, 20)">
+            <path d="M12,26 C4,14 16,4 28,12 L34,18 Z" fill="#f79c74" stroke="#1e1e24" stroke-width="2.6" stroke-linejoin="round"/>
+            <path d="M84,26 C92,14 80,4 68,12 L62,18 Z" fill="#f79c74" stroke="#1e1e24" stroke-width="2.6" stroke-linejoin="round"/>
+            <rect x="42" y="10" width="12" height="6" rx="3" fill="#f79c74" stroke="#1e1e24" stroke-width="2.4"/>
+            <path d="M24,92 L15,108 L29,98 Z" fill="#f79c74" stroke="#1e1e24" stroke-width="2.6" stroke-linejoin="round"/>
+            <path d="M72,92 L81,108 L67,98 Z" fill="#f79c74" stroke="#1e1e24" stroke-width="2.6" stroke-linejoin="round"/>
+            <circle cx="48" cy="58" r="40" fill="#f9d877" stroke="#1e1e24" stroke-width="2.8"/>
+            <circle cx="48" cy="58" r="31" fill="#d9edf7" stroke="#1e1e24" stroke-width="2.4"/>
+            <line x1="48" y1="31" x2="48" y2="35" stroke="#1e1e24" stroke-width="2"/>
+            <line x1="48" y1="81" x2="48" y2="85" stroke="#1e1e24" stroke-width="2"/>
+            <line x1="21" y1="58" x2="25" y2="58" stroke="#1e1e24" stroke-width="2"/>
+            <line x1="71" y1="58" x2="75" y2="58" stroke="#1e1e24" stroke-width="2"/>
+            <line x1="48" y1="58" x2="51" y2="38" stroke="#f79c74" stroke-width="2.8" stroke-linecap="round"/>
+            <line x1="48" y1="58" x2="58" y2="69" stroke="#f79c74" stroke-width="2.8" stroke-linecap="round"/>
+            <circle cx="48" cy="58" r="3" fill="#1e1e24"/>
+          </g>
+          <g transform="translate(114, 10)">
+            <polygon points="8,44 72,24 94,86 30,108" fill="#f79c74" stroke="#1e1e24" stroke-width="2.6" stroke-linejoin="round"/>
+            <polygon points="12,38 76,18 100,76 34,102" fill="#d9edf7" stroke="#1e1e24" stroke-width="2.6" stroke-linejoin="round"/>
+            <g transform="translate(56, 2) rotate(14)">
+              <rect x="0" y="0" width="17" height="78" rx="2" fill="#cde09b" stroke="#1e1e24" stroke-width="2.4"/>
+              <line x1="0" y1="12" x2="6" y2="12" stroke="#1e1e24" stroke-width="1.8"/>
+              <line x1="0" y1="22" x2="5" y2="22" stroke="#1e1e24" stroke-width="1.8"/>
+              <line x1="0" y1="32" x2="6" y2="32" stroke="#1e1e24" stroke-width="1.8"/>
+              <line x1="0" y1="42" x2="5" y2="42" stroke="#1e1e24" stroke-width="1.8"/>
+              <line x1="0" y1="52" x2="6" y2="52" stroke="#1e1e24" stroke-width="1.8"/>
+              <line x1="0" y1="62" x2="5" y2="62" stroke="#1e1e24" stroke-width="1.8"/>
+            </g>
+            <g transform="translate(46, 0) rotate(-8)">
+              <rect x="0" y="10" width="9" height="58" fill="#f9d877" stroke="#1e1e24" stroke-width="2.4"/>
+              <rect x="0" y="0" width="9" height="10" rx="2" fill="#f79c74" stroke="#1e1e24" stroke-width="2.4"/>
+              <polygon points="0,68 9,68 4.5,80" fill="#fce4b8" stroke="#1e1e24" stroke-width="2.4" stroke-linejoin="round"/>
+              <polygon points="3,76 6,76 4.5,80" fill="#1e1e24"/>
+            </g>
+          </g>
+        </svg>
+      `,
+
+      coverRocketPencilBuddy: `
+        <svg class="w-44 h-34 sm:w-60 sm:h-46 lg:w-68 lg:h-52 overflow-visible" viewBox="0 0 245 185" aria-hidden="true">
+          <polygon points="30,36 33,44 42,44 35,49 37,57 30,52 23,57 25,49 18,44 27,44" fill="#ffe28a" stroke="#1e1e24" stroke-width="2.2" stroke-linejoin="round"/>
+          <polygon points="184,28 187,36 196,36 189,41 191,49 184,44 177,49 179,41 172,36 181,36" fill="#ffe28a" stroke="#1e1e24" stroke-width="2.2" stroke-linejoin="round"/>
+          <polygon points="118,136 121,143 129,143 123,148 125,155 118,150 111,155 113,148 107,143 115,143" fill="#ffe28a" stroke="#1e1e24" stroke-width="2.2" stroke-linejoin="round"/>
+          <polygon points="34,62 36,66 40,66 37,69 38,73 34,70 30,73 31,69 28,66 32,66" fill="#1e1e24"/>
+          <polygon points="188,58 190,62 194,62 191,65 192,69 188,66 184,69 185,65 182,62 186,62" fill="#1e1e24"/>
+          <path d="M188,118 L203,120 C206,110 218,110 221,118 C230,118 234,128 228,135 C231,143 221,150 213,145 C206,150 197,144 199,136 Z" fill="#ffffff" stroke="#1e1e24" stroke-width="2.4" stroke-linejoin="round"/>
+          <circle cx="196" cy="108" r="3" fill="#ffffff" stroke="#1e1e24" stroke-width="2.2"/>
+          <circle cx="192" cy="146" r="3.5" fill="#ffffff" stroke="#1e1e24" stroke-width="2.2"/>
+          <circle cx="226" cy="153" r="3.5" fill="#ffffff" stroke="#1e1e24" stroke-width="2.2"/>
+          <g transform="translate(46, 86) rotate(13)">
+            <rect x="24" y="0" width="96" height="30" fill="#e6afc6" stroke="#1e1e24" stroke-width="2.6"/>
+            <line x1="24" y1="10" x2="120" y2="10" stroke="#d594b0" stroke-width="2"/>
+            <line x1="24" y1="20" x2="120" y2="20" stroke="#d594b0" stroke-width="2"/>
+            <rect x="120" y="0" width="16" height="30" fill="#cfd4d8" stroke="#1e1e24" stroke-width="2.6"/>
+            <line x1="128" y1="0" x2="128" y2="30" stroke="#1e1e24" stroke-width="2.2"/>
+            <path d="M136,0 L146,0 C153,0 156,6 156,15 C156,24 153,30 146,30 L136,30 Z" fill="#f3aac5" stroke="#1e1e24" stroke-width="2.6"/>
+            <polygon points="24,0 24,30 0,15" fill="#fde3a7" stroke="#1e1e24" stroke-width="2.6" stroke-linejoin="round"/>
+            <polygon points="8,10 8,20 0,15" fill="#1e1e24"/>
+          </g>
+          <g transform="translate(64, 12)">
+            <path d="M56,66 C74,64 88,74 88,88 C88,96 81,104 74,102 C69,101 69,92 71,86 L54,84 C49,90 41,90 40,83 C39,76 47,68 56,66 Z" fill="#ffffff" stroke="#1e1e24" stroke-width="2.6" stroke-linejoin="round"/>
+            <ellipse cx="46" cy="46" rx="38" ry="34" fill="#ffffff" stroke="#1e1e24" stroke-width="2.6"/>
+            <path d="M36,76 C36,85 48,86 50,77" fill="#ffffff" stroke="#1e1e24" stroke-width="2.6" stroke-linecap="round"/>
+            <g transform="translate(68, 15) rotate(22)">
+              <path d="M0,0 C-12,-10 -18,2 -6,9 Z" fill="#f49ac1" stroke="#1e1e24" stroke-width="2.4" stroke-linejoin="round"/>
+              <path d="M4,2 C16,-6 20,8 6,12 Z" fill="#f49ac1" stroke="#1e1e24" stroke-width="2.4" stroke-linejoin="round"/>
+              <circle cx="2" cy="4" r="3.6" fill="#f49ac1" stroke="#1e1e24" stroke-width="2.2"/>
+            </g>
+            <circle cx="32" cy="50" r="2.8" fill="#1e1e24"/>
+            <circle cx="56" cy="52" r="2.8" fill="#1e1e24"/>
+            <ellipse cx="24" cy="56" rx="5.5" ry="3.2" fill="#f6adc6"/>
+            <ellipse cx="64" cy="58" rx="5.5" ry="3.2" fill="#f6adc6"/>
+            <path d="M41,56 Q44,61 48,57" fill="none" stroke="#1e1e24" stroke-width="2.4" stroke-linecap="round"/>
+          </g>
+        </svg>
+      `,
+
+      coverProtractorBuddy: `
+        <svg class="w-40 h-38 sm:w-56 sm:h-52 lg:w-64 lg:h-56 overflow-visible" viewBox="0 0 220 200" aria-hidden="true">
+          <polygon points="22,110 26,118 35,118 28,124 30,133 22,127 14,133 16,124 9,118 18,118" fill="#ffe28a" stroke="#1e1e24" stroke-width="2.3" stroke-linejoin="round"/>
+          <polygon points="164,160 168,168 177,168 170,174 172,183 164,177 156,183 158,174 151,168 160,168" fill="#ffe28a" stroke="#1e1e24" stroke-width="2.3" stroke-linejoin="round"/>
+          <polygon points="154,68 157,74 163,74 158,78 160,84 154,80 148,84 150,78 145,74 151,74" fill="#1e1e24"/>
+          <polygon points="36,136 39,142 45,142 40,146 42,152 36,148 30,152 32,146 27,142 33,142" fill="#1e1e24"/>
+          <polygon points="152,136 155,142 161,142 156,146 158,152 152,148 146,152 148,146 143,142 149,142" fill="#1e1e24"/>
+          <g transform="translate(38, 14)">
+            <path d="M36,92 L34,154 C34,165 48,167 53,159 Q58,153 63,159 C68,167 82,165 82,154 L80,92 Z" fill="#ffffff" stroke="#1e1e24" stroke-width="2.6" stroke-linejoin="round"/>
+            <ellipse cx="58" cy="54" rx="45" ry="40" fill="#ffffff" stroke="#1e1e24" stroke-width="2.6"/>
+            <g transform="translate(88, 20) rotate(28)">
+              <path d="M-2,0 C-16,-12 -22,4 -7,11 Z" fill="#f49ac1" stroke="#1e1e24" stroke-width="2.5" stroke-linejoin="round"/>
+              <path d="M4,2 C18,-8 23,8 7,13 Z" fill="#f49ac1" stroke="#1e1e24" stroke-width="2.5" stroke-linejoin="round"/>
+              <circle cx="1" cy="4" r="4.2" fill="#f49ac1" stroke="#1e1e24" stroke-width="2.4"/>
+            </g>
+            <circle cx="42" cy="61" r="3" fill="#1e1e24"/>
+            <circle cx="74" cy="61" r="3" fill="#1e1e24"/>
+            <ellipse cx="33" cy="68" rx="6" ry="3.4" fill="#f6adc6"/>
+            <ellipse cx="83" cy="68" rx="6" ry="3.4" fill="#f6adc6"/>
+            <path d="M54,68 Q58,74 62,68" fill="none" stroke="#1e1e24" stroke-width="2.5" stroke-linecap="round"/>
+            <g transform="translate(48, 122) rotate(36)">
+              <path d="M-38,12 A38,38 0 0,1 38,12 Z" fill="#ffe28a" stroke="#1e1e24" stroke-width="2.6" stroke-linejoin="round"/>
+              <path d="M-21,5 A21,21 0 0,1 21,5 Z" fill="#ffffff" stroke="#1e1e24" stroke-width="2.4" stroke-linejoin="round"/>
+              <line x1="-28" y1="12" x2="-28" y2="7" stroke="#1e1e24" stroke-width="2"/>
+              <line x1="-18" y1="12" x2="-18" y2="8" stroke="#1e1e24" stroke-width="2"/>
+              <line x1="-8" y1="12" x2="-8" y2="7" stroke="#1e1e24" stroke-width="2"/>
+              <line x1="2" y1="12" x2="2" y2="8" stroke="#1e1e24" stroke-width="2"/>
+              <line x1="12" y1="12" x2="12" y2="7" stroke="#1e1e24" stroke-width="2"/>
+              <line x1="22" y1="12" x2="22" y2="8" stroke="#1e1e24" stroke-width="2"/>
+            </g>
+            <ellipse cx="28" cy="116" rx="7.5" ry="6" transform="rotate(-15 28 116)" fill="#ffffff" stroke="#1e1e24" stroke-width="2.6"/>
+            <ellipse cx="78" cy="122" rx="7.5" ry="6" transform="rotate(15 78 122)" fill="#ffffff" stroke="#1e1e24" stroke-width="2.6"/>
+          </g>
+        </svg>
+      `,
+
+      coverDeskCaddyBooks: `
+        <svg class="w-44 h-36 sm:w-60 sm:h-48 lg:w-72 lg:h-56 overflow-visible" viewBox="0 0 250 195" aria-hidden="true">
+          <g transform="translate(94, 16) rotate(-6)">
+            <rect x="0" y="12" width="10" height="68" fill="#f9d877" stroke="#1e1e24" stroke-width="2.4"/>
+            <rect x="0" y="0" width="10" height="12" rx="3" fill="#cde09b" stroke="#1e1e24" stroke-width="2.4"/>
+            <line x1="0" y1="12" x2="10" y2="12" stroke="#1e1e24" stroke-width="2.4"/>
+          </g>
+          <g transform="translate(124, 6) rotate(7)">
+            <rect x="0" y="0" width="22" height="88" rx="2" fill="#f9d877" stroke="#1e1e24" stroke-width="2.4"/>
+            <line x1="0" y1="12" x2="7" y2="12" stroke="#1e1e24" stroke-width="1.8"/>
+            <line x1="0" y1="22" x2="5" y2="22" stroke="#1e1e24" stroke-width="1.8"/>
+            <line x1="0" y1="32" x2="7" y2="32" stroke="#1e1e24" stroke-width="1.8"/>
+            <line x1="0" y1="42" x2="5" y2="42" stroke="#1e1e24" stroke-width="1.8"/>
+            <line x1="0" y1="52" x2="7" y2="52" stroke="#1e1e24" stroke-width="1.8"/>
+            <line x1="0" y1="62" x2="5" y2="62" stroke="#1e1e24" stroke-width="1.8"/>
+          </g>
+          <g transform="translate(148, 16)">
+            <rect x="14" y="52" width="10" height="36" rx="3" transform="rotate(20 19 70)" fill="#f9d877" stroke="#1e1e24" stroke-width="2.4"/>
+            <circle cx="34" cy="34" r="27" fill="#dcc6e8" stroke="#1e1e24" stroke-width="2.4"/>
+            <circle cx="34" cy="34" r="22" fill="#d9edf7" stroke="#1e1e24" stroke-width="2.2"/>
+          </g>
+          <path d="M84,78 L166,78 L164,122 C163,134 152,140 138,140 L112,140 C98,140 87,134 86,122 Z" fill="#dcc6e8" stroke="#1e1e24" stroke-width="2.6" stroke-linejoin="round"/>
+          <rect x="56" y="140" width="174" height="20" rx="3" fill="#f9d877" stroke="#1e1e24" stroke-width="2.6"/>
+          <rect x="74" y="147" width="156" height="7" rx="3" fill="#d9edf7" stroke="#1e1e24" stroke-width="2"/>
+          <rect x="38" y="160" width="192" height="28" rx="4" fill="#d9edf7" stroke="#1e1e24" stroke-width="2.6"/>
+          <ellipse cx="82" cy="174" rx="22" ry="5.5" fill="#cde09b" stroke="#1e1e24" stroke-width="2"/>
+          <line x1="184" y1="160" x2="184" y2="188" stroke="#1e1e24" stroke-width="2.2"/>
+          <line x1="196" y1="160" x2="196" y2="188" stroke="#1e1e24" stroke-width="2.2"/>
+        </svg>
+      `,
+
+      cutePencilBuddy: `
+        <svg class="w-28 h-28 sm:w-34 sm:h-34 overflow-visible" viewBox="0 0 150 145" aria-hidden="true">
+          <polygon points="18,86 22,94 31,94 24,99 26,108 18,102 10,108 12,99 5,94 14,94" fill="#ffe28a" stroke="#1e1e24" stroke-width="2.2" stroke-linejoin="round"/>
+          <polygon points="114,116 118,123 126,123 120,128 122,136 114,131 106,136 108,128 102,123 110,123" fill="#ffe28a" stroke="#1e1e24" stroke-width="2.2" stroke-linejoin="round"/>
+          <polygon points="28,110 30,115 35,115 31,118 32,123 28,120 24,123 25,118 21,115 26,115" fill="#1e1e24"/>
+          <polygon points="130,108 132,113 137,113 133,116 134,121 130,118 126,121 127,116 123,113 128,113" fill="#1e1e24"/>
+          <path d="M52,86 L42,92 L50,102 L51,126 C51,135 61,137 66,130 Q74,124 82,130 C87,137 97,135 97,126 L98,102 L108,94 L96,86 Z" fill="#ffffff" stroke="#1e1e24" stroke-width="2.6" stroke-linejoin="round"/>
+          <path d="M70,18 C69,8 76,7 77,15 C81,7 88,11 82,19 C104,22 117,39 117,58 C117,80 98,95 74,95 C50,95 31,80 31,58 C31,39 47,22 70,18 Z" fill="#ffffff" stroke="#1e1e24" stroke-width="2.6" stroke-linejoin="round"/>
+          <circle cx="58" cy="61" r="2.9" fill="#1e1e24"/>
+          <circle cx="90" cy="61" r="2.9" fill="#1e1e24"/>
+          <ellipse cx="49" cy="67" rx="5.5" ry="3.2" fill="#f6adc6"/>
+          <ellipse cx="99" cy="67" rx="5.5" ry="3.2" fill="#f6adc6"/>
+          <path d="M70,66 Q74,72 78,66" fill="none" stroke="#1e1e24" stroke-width="2.5" stroke-linecap="round"/>
+          <g transform="translate(20, 48) rotate(-24)">
+            <rect x="0" y="0" width="13" height="10" rx="5" fill="#f3aac5" stroke="#1e1e24" stroke-width="2.4"/>
+            <rect x="0" y="9" width="13" height="7" fill="#cfd4d8" stroke="#1e1e24" stroke-width="2.4"/>
+            <rect x="0" y="16" width="13" height="38" fill="#c9e2ec" stroke="#1e1e24" stroke-width="2.4"/>
+            <polygon points="0,54 13,54 6.5,67" fill="#ffe28a" stroke="#1e1e24" stroke-width="2.4" stroke-linejoin="round"/>
+            <polygon points="4.5,63 8.5,63 6.5,67" fill="#1e1e24"/>
+          </g>
+          <g transform="translate(116, 62) rotate(32)">
+            <rect x="0" y="0" width="24" height="12" rx="2" fill="#ffe28a" stroke="#1e1e24" stroke-width="2.4"/>
+            <rect x="0" y="12" width="24" height="24" rx="2" fill="#d9edf7" stroke="#1e1e24" stroke-width="2.4"/>
+          </g>
+        </svg>
+      `,
+
+      cuteOpenBookHeartsBuddy: `
+        <svg class="w-32 h-28 sm:w-38 sm:h-32 overflow-visible" viewBox="0 0 160 135" aria-hidden="true">
+          <path d="M22,52 C18,46 10,49 13,56 C15,60 22,64 22,64 C22,64 29,60 31,56 C34,49 26,46 22,52 Z" fill="#f49ac1" stroke="#1e1e24" stroke-width="2"/>
+          <path d="M126,34 C122,28 114,31 117,38 C119,42 126,46 126,46 C126,46 133,42 135,38 C138,31 130,28 126,34 Z" fill="#f49ac1" stroke="#1e1e24" stroke-width="2"/>
+          <path d="M72,14 C71,6 77,5 78,12 C81,5 87,8 83,15 C101,18 112,32 112,48 C112,66 96,78 76,78 C56,78 40,66 40,48 C40,32 53,18 72,14 Z" fill="#ffffff" stroke="#1e1e24" stroke-width="2.5" stroke-linejoin="round"/>
+          <path d="M98,66 C108,58 116,64 108,74" fill="#ffffff" stroke="#1e1e24" stroke-width="2.5" stroke-linecap="round"/>
+          <circle cx="62" cy="50" r="2.7" fill="#1e1e24"/>
+          <circle cx="90" cy="50" r="2.7" fill="#1e1e24"/>
+          <ellipse cx="54" cy="55" rx="5" ry="2.9" fill="#f6adc6"/>
+          <ellipse cx="98" cy="55" rx="5" ry="2.9" fill="#f6adc6"/>
+          <path d="M73,54 Q76,59 79,54" fill="none" stroke="#1e1e24" stroke-width="2.3" stroke-linecap="round"/>
+          <polygon points="18,116 76,126 134,116 128,74 76,82 24,74" fill="#f49ac1" stroke="#1e1e24" stroke-width="2.5" stroke-linejoin="round"/>
+          <path d="M26,70 Q51,66 76,75 L76,120 Q51,111 22,113 Z" fill="#ffffff" stroke="#1e1e24" stroke-width="2.4" stroke-linejoin="round"/>
+          <path d="M126,70 Q101,66 76,75 L76,120 Q101,111 130,113 Z" fill="#ffffff" stroke="#1e1e24" stroke-width="2.4" stroke-linejoin="round"/>
+          <ellipse cx="52" cy="72" rx="6.5" ry="5" fill="#ffffff" stroke="#1e1e24" stroke-width="2.4"/>
+          <path d="M34,84 Q42,82 50,84 Q58,86 66,84" fill="none" stroke="#1e1e24" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M32,94 Q42,92 52,94 Q60,96 66,94" fill="none" stroke="#1e1e24" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M86,84 Q94,82 104,84 Q112,86 118,84" fill="none" stroke="#1e1e24" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M86,94 Q96,92 106,94 Q114,96 120,94" fill="none" stroke="#1e1e24" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+      `,
+
+      cuteRulerBuddy: `
+        <svg class="w-28 h-28 sm:w-32 sm:h-32 overflow-visible" viewBox="0 0 140 135" aria-hidden="true">
+          <path d="M104,22 C100,16 92,19 95,26 C97,30 104,34 104,34 C104,34 111,30 113,26 C116,19 108,16 104,22 Z" fill="#f49ac1" stroke="#1e1e24" stroke-width="2"/>
+          <path d="M98,78 C114,78 116,104 100,106 Z" fill="#b8d8e8" stroke="#1e1e24" stroke-width="2.5"/>
+          <path d="M52,82 L50,118 C50,126 60,127 65,121 Q71,116 77,121 C82,127 92,126 92,118 L90,82 Z" fill="#ffffff" stroke="#1e1e24" stroke-width="2.6" stroke-linejoin="round"/>
+          <path d="M68,20 C67,11 73,10 74,17 C78,10 84,13 79,21 C99,24 111,39 111,56 C111,76 93,90 71,90 C49,90 31,76 31,56 C31,39 46,24 68,20 Z" fill="#ffffff" stroke="#1e1e24" stroke-width="2.6" stroke-linejoin="round"/>
+          <circle cx="56" cy="59" r="2.8" fill="#1e1e24"/>
+          <circle cx="86" cy="59" r="2.8" fill="#1e1e24"/>
+          <ellipse cx="47" cy="65" rx="5.2" ry="3" fill="#f6adc6"/>
+          <ellipse cx="95" cy="65" rx="5.2" ry="3" fill="#f6adc6"/>
+          <path d="M68,64 Q71,69 75,64" fill="none" stroke="#1e1e24" stroke-width="2.4" stroke-linecap="round"/>
+          <g transform="translate(18, 62) rotate(-24)">
+            <rect x="0" y="0" width="15" height="54" rx="2" fill="#c9e2ec" stroke="#1e1e24" stroke-width="2.5"/>
+            <line x1="0" y1="9" x2="6" y2="9" stroke="#1e1e24" stroke-width="2"/>
+            <line x1="0" y1="18" x2="5" y2="18" stroke="#1e1e24" stroke-width="2"/>
+            <line x1="0" y1="27" x2="6" y2="27" stroke="#1e1e24" stroke-width="2"/>
+            <line x1="0" y1="36" x2="5" y2="36" stroke="#1e1e24" stroke-width="2"/>
+            <line x1="0" y1="45" x2="6" y2="45" stroke="#1e1e24" stroke-width="2"/>
+          </g>
+        </svg>
+      `,
+
+      pastelNotebook: `
+        <svg class="w-36 h-30 sm:w-44 sm:h-36 overflow-visible" viewBox="0 0 185 150" aria-hidden="true">
+          <polygon points="78,12 81,19 89,19 83,24 85,31 78,26 71,31 73,24 67,19 75,19" fill="#ffe28a" stroke="#1e1e24" stroke-width="2.2" stroke-linejoin="round"/>
+          <polygon points="10,92 13,98 20,98 15,102 17,109 10,105 3,109 5,102 0,98 7,98" fill="#ffe28a" stroke="#1e1e24" stroke-width="2.2" stroke-linejoin="round"/>
+          <polygon points="96,24 98,28 102,28 99,31 100,35 96,32 92,35 93,31 90,28 94,28" fill="#1e1e24"/>
+          <g transform="translate(92, 26)">
+            <path d="M0,16 L68,2 L76,8 L10,22 Z" fill="#ffffff" stroke="#1e1e24" stroke-width="2.4" stroke-linejoin="round"/>
+            <line x1="12" y1="17" x2="70" y2="5" stroke="#1e1e24" stroke-width="1.6"/>
+            <polygon points="0,16 10,22 10,114 0,106" fill="#f3cf68" stroke="#1e1e24" stroke-width="2.5" stroke-linejoin="round"/>
+            <polygon points="10,22 78,10 80,104 10,114" fill="#ffe28a" stroke="#1e1e24" stroke-width="2.5" stroke-linejoin="round"/>
+            <polygon points="24,32 64,26 65,52 25,58" fill="#ffffff" stroke="#1e1e24" stroke-width="2.2" stroke-linejoin="round"/>
+            <line x1="26" y1="86" x2="64" y2="81" stroke="#1e1e24" stroke-width="2" stroke-linecap="round"/>
+            <line x1="26" y1="92" x2="64" y2="87" stroke="#1e1e24" stroke-width="2" stroke-linecap="round"/>
+            <line x1="26" y1="98" x2="64" y2="93" stroke="#1e1e24" stroke-width="2" stroke-linecap="round"/>
+          </g>
+          <g transform="translate(18, 30)">
+            <ellipse cx="44" cy="40" rx="40" ry="35" fill="#ffffff" stroke="#1e1e24" stroke-width="2.6"/>
+            <g transform="translate(69, 12) rotate(28)">
+              <path d="M-2,0 C-15,-11 -20,4 -6,10 Z" fill="#f49ac1" stroke="#1e1e24" stroke-width="2.4" stroke-linejoin="round"/>
+              <path d="M4,2 C17,-7 21,7 6,12 Z" fill="#f49ac1" stroke="#1e1e24" stroke-width="2.4" stroke-linejoin="round"/>
+              <circle cx="1" cy="4" r="3.8" fill="#f49ac1" stroke="#1e1e24" stroke-width="2.2"/>
+            </g>
+            <circle cx="30" cy="46" r="2.8" fill="#1e1e24"/>
+            <circle cx="58" cy="46" r="2.8" fill="#1e1e24"/>
+            <ellipse cx="22" cy="52" rx="5.5" ry="3.1" fill="#f6adc6"/>
+            <ellipse cx="66" cy="52" rx="5.5" ry="3.1" fill="#f6adc6"/>
+            <path d="M40,52 Q44,57 48,52" fill="none" stroke="#1e1e24" stroke-width="2.4" stroke-linecap="round"/>
+            <ellipse cx="28" cy="106" rx="12" ry="6.5" fill="#ffffff" stroke="#1e1e24" stroke-width="2.5"/>
+            <ellipse cx="60" cy="106" rx="12" ry="6.5" fill="#ffffff" stroke="#1e1e24" stroke-width="2.5"/>
+            <path d="M14,68 Q29,68 44,77 L44,110 Q29,101 14,100 Z" fill="#d9edf7" stroke="#1e1e24" stroke-width="2.5" stroke-linejoin="round"/>
+            <path d="M74,68 Q59,68 44,77 L44,110 Q59,101 74,100 Z" fill="#d9edf7" stroke="#1e1e24" stroke-width="2.5" stroke-linejoin="round"/>
+            <rect x="41" y="76" width="6" height="34" rx="2" fill="#c3dfee" stroke="#1e1e24" stroke-width="2.2"/>
+            <circle cx="13" cy="80" r="6" fill="#ffffff" stroke="#1e1e24" stroke-width="2.5"/>
+            <circle cx="75" cy="80" r="6" fill="#ffffff" stroke="#1e1e24" stroke-width="2.5"/>
+          </g>
+        </svg>
+      `,
+
+      cuteCrayonNote: `
+        <svg class="w-32 h-26 sm:w-36 sm:h-30 overflow-visible" viewBox="0 0 150 120" aria-hidden="true">
+          <path d="M30,62 L126,62 L138,94 L122,110 L14,110 Z" fill="#d9edf7" stroke="#1e1e24" stroke-width="2.2" stroke-linejoin="round"/>
+          <polygon points="122,110 128,94 138,94" fill="#2563eb" stroke="#1e1e24" stroke-width="2" stroke-linejoin="round"/>
+          <rect x="52" y="93" width="66" height="3.5" rx="1.5" fill="#ffe28a" stroke="#1e1e24" stroke-width="1.4"/>
+          <g transform="translate(26, 14) rotate(-13)">
+            <rect x="0" y="0" width="18" height="7" rx="1.5" fill="#ffe28a" stroke="#1e1e24" stroke-width="2.2"/>
+            <rect x="0" y="7" width="18" height="58" fill="#f79c74" stroke="#1e1e24" stroke-width="2.2"/>
+            <line x1="0" y1="12" x2="18" y2="12" stroke="#1e1e24" stroke-width="1.6"/>
+            <line x1="0" y1="60" x2="18" y2="60" stroke="#1e1e24" stroke-width="1.6"/>
+            <rect x="5.5" y="17" width="7" height="38" rx="3.5" fill="#ffe28a" stroke="#1e1e24" stroke-width="1.8"/>
+            <rect x="0" y="65" width="18" height="6" fill="#ffe28a" stroke="#1e1e24" stroke-width="2.2"/>
+            <polygon points="3,71 15,71 11,83 7,83" fill="#ffe28a" stroke="#1e1e24" stroke-width="2.2" stroke-linejoin="round"/>
+          </g>
+        </svg>
+      `,
+
+      cuteGeometrySet: `
+        <svg class="w-32 h-26 sm:w-36 sm:h-30 overflow-visible" viewBox="0 0 150 120" aria-hidden="true">
+          <polygon points="10,28 134,34 86,98" fill="#cde09b" stroke="#1e1e24" stroke-width="2.5" stroke-linejoin="round"/>
+          <polygon points="46,42 108,45 83,76" fill="#fcf4dc" stroke="#1e1e24" stroke-width="2.2" stroke-linejoin="round"/>
+          <line x1="24" y1="39" x2="28" y2="35" stroke="#1e1e24" stroke-width="1.6"/>
+          <line x1="34" y1="49" x2="38" y2="45" stroke="#1e1e24" stroke-width="1.6"/>
+          <line x1="44" y1="59" x2="48" y2="55" stroke="#1e1e24" stroke-width="1.6"/>
+          <line x1="54" y1="69" x2="58" y2="65" stroke="#1e1e24" stroke-width="1.6"/>
+          <line x1="64" y1="79" x2="68" y2="75" stroke="#1e1e24" stroke-width="1.6"/>
+          <g transform="translate(124, 6) rotate(38)">
+            <rect x="0" y="0" width="8" height="6" rx="2" fill="#d9edf7" stroke="#1e1e24" stroke-width="2"/>
+            <rect x="0" y="6" width="8" height="26" fill="#f79c74" stroke="#1e1e24" stroke-width="2.2"/>
+            <path d="M8,10 L13,10 L13,26" fill="none" stroke="#f79c74" stroke-width="2.5" stroke-linecap="round"/>
+            <rect x="0" y="32" width="8" height="28" fill="#d9edf7" stroke="#1e1e24" stroke-width="2.2"/>
+            <polygon points="0,60 8,60 4,71" fill="#f79c74" stroke="#1e1e24" stroke-width="2.2" stroke-linejoin="round"/>
+          </g>
+        </svg>
+      `,
+
+      cuteCaddyBuddy: `
+        <svg class="w-32 h-28 sm:w-36 sm:h-32 overflow-visible" viewBox="0 0 155 135" aria-hidden="true">
+          <polygon points="16,78 19,84 26,84 21,88 23,95 16,91 9,95 11,88 6,84 13,84" fill="#ffe28a" stroke="#1e1e24" stroke-width="2.2" stroke-linejoin="round"/>
+          <polygon points="136,86 139,92 146,92 141,96 143,103 136,99 129,103 131,96 126,92 133,92" fill="#ffe28a" stroke="#1e1e24" stroke-width="2.2" stroke-linejoin="round"/>
+          <g transform="translate(64, 18)">
+            <path d="M22,68 L22,98 C22,106 46,106 48,94 L50,68 Z" fill="#ffffff" stroke="#1e1e24" stroke-width="2.5" stroke-linejoin="round"/>
+            <path d="M40,12 C39,4 45,3 46,10 C50,3 56,6 51,13 C69,16 80,30 80,46 C80,64 64,77 44,77 C24,77 8,64 8,46 C8,30 21,16 40,12 Z" fill="#ffffff" stroke="#1e1e24" stroke-width="2.6" stroke-linejoin="round"/>
+            <circle cx="30" cy="48" r="2.8" fill="#1e1e24"/>
+            <circle cx="58" cy="48" r="2.8" fill="#1e1e24"/>
+            <ellipse cx="22" cy="54" rx="5.2" ry="3" fill="#f6adc6"/>
+            <ellipse cx="66" cy="54" rx="5.2" ry="3" fill="#f6adc6"/>
+            <path d="M40,53 Q44,58 48,53" fill="none" stroke="#1e1e24" stroke-width="2.4" stroke-linecap="round"/>
+          </g>
+          <g transform="translate(26, 12)">
+            <g transform="rotate(-6 14 25)">
+              <polygon points="4,18 12,2 20,18" fill="#ffe28a" stroke="#1e1e24" stroke-width="2.4" stroke-linejoin="round"/>
+              <polygon points="9,8 12,2 15,8" fill="#1e1e24"/>
+              <rect x="4" y="18" width="16" height="32" fill="#c9e2ec" stroke="#1e1e24" stroke-width="2.4"/>
+            </g>
+            <g transform="translate(20, 0)">
+              <polygon points="4,18 12,2 20,18" fill="#ffe28a" stroke="#1e1e24" stroke-width="2.4" stroke-linejoin="round"/>
+              <polygon points="9,8 12,2 15,8" fill="#1e1e24"/>
+              <rect x="4" y="18" width="16" height="32" fill="#e6afc6" stroke="#1e1e24" stroke-width="2.4"/>
+            </g>
+            <g transform="translate(40, 0) rotate(6 12 25)">
+              <polygon points="4,18 12,2 20,18" fill="#ffe28a" stroke="#1e1e24" stroke-width="2.4" stroke-linejoin="round"/>
+              <polygon points="9,8 12,2 15,8" fill="#1e1e24"/>
+              <rect x="4" y="18" width="16" height="32" fill="#c9e2ec" stroke="#1e1e24" stroke-width="2.4"/>
+            </g>
+            <path d="M2,46 L62,46 L56,102 L8,102 Z" fill="#ffe28a" stroke="#1e1e24" stroke-width="2.6" stroke-linejoin="round"/>
+          </g>
+          <ellipse cx="86" cy="86" rx="8" ry="5.5" fill="#ffffff" stroke="#1e1e24" stroke-width="2.5"/>
+          <g transform="translate(14, 102) rotate(11)">
+            <rect x="0" y="0" width="10" height="18" rx="4" fill="#f3aac5" stroke="#1e1e24" stroke-width="2.4"/>
+            <rect x="10" y="0" width="10" height="18" fill="#cfd4d8" stroke="#1e1e24" stroke-width="2.4"/>
+            <rect x="20" y="0" width="52" height="18" fill="#e6afc6" stroke="#1e1e24" stroke-width="2.4"/>
+            <polygon points="72,0 72,18 86,9" fill="#ffe28a" stroke="#1e1e24" stroke-width="2.4" stroke-linejoin="round"/>
+            <polygon points="81,6 81,12 86,9" fill="#1e1e24"/>
+          </g>
+        </svg>
+      `,
+
+      cuteLaptopBuddy: `
+        <svg class="w-32 h-28 sm:w-36 sm:h-30 overflow-visible" viewBox="0 0 155 125" aria-hidden="true">
+          <polygon points="16,78 19,84 26,84 21,88 23,95 16,91 9,95 11,88 6,84 13,84" fill="#ffe28a" stroke="#1e1e24" stroke-width="2.2" stroke-linejoin="round"/>
+          <polygon points="132,48 135,54 142,54 137,58 139,65 132,61 125,65 127,58 122,54 129,54" fill="#ffe28a" stroke="#1e1e24" stroke-width="2.2" stroke-linejoin="round"/>
+          <line x1="8" y1="112" x2="146" y2="112" stroke="#1e1e24" stroke-width="2.2" stroke-linecap="round"/>
+          <path d="M70,16 C69,8 75,7 76,14 C80,7 86,10 81,17 C101,20 113,35 113,52 C113,71 95,84 73,84 C51,84 33,71 33,52 C33,35 48,20 70,16 Z" fill="#ffffff" stroke="#1e1e24" stroke-width="2.6" stroke-linejoin="round"/>
+          <circle cx="58" cy="56" r="2.8" fill="#1e1e24"/>
+          <circle cx="88" cy="56" r="2.8" fill="#1e1e24"/>
+          <ellipse cx="49" cy="62" rx="5.2" ry="3" fill="#f6adc6"/>
+          <ellipse cx="97" cy="62" rx="5.2" ry="3" fill="#f6adc6"/>
+          <path d="M69,61 Q73,66 77,61" fill="none" stroke="#1e1e24" stroke-width="2.4" stroke-linecap="round"/>
+          <rect x="44" y="74" width="58" height="38" rx="4" fill="#d9edf7" stroke="#1e1e24" stroke-width="2.5"/>
+          <circle cx="73" cy="93" r="5.5" fill="#9fb2bf"/>
+          <rect x="42" y="109" width="62" height="5" rx="2" fill="#d9edf7" stroke="#1e1e24" stroke-width="2.2"/>
+          <path d="M22,114 C22,106 34,106 34,114 Z" fill="#d9edf7" stroke="#1e1e24" stroke-width="2.2"/>
+          <g transform="translate(114, 76)">
+            <polygon points="2,8 6,1 10,8" fill="#ffe28a" stroke="#1e1e24" stroke-width="2"/>
+            <rect x="2" y="8" width="8" height="12" fill="#c9e2ec" stroke="#1e1e24" stroke-width="2"/>
+            <polygon points="10,8 14,1 18,8" fill="#ffe28a" stroke="#1e1e24" stroke-width="2"/>
+            <rect x="10" y="8" width="8" height="12" fill="#e6afc6" stroke="#1e1e24" stroke-width="2"/>
+            <polygon points="18,8 22,1 26,8" fill="#ffe28a" stroke="#1e1e24" stroke-width="2"/>
+            <rect x="18" y="8" width="8" height="12" fill="#c9e2ec" stroke="#1e1e24" stroke-width="2"/>
+            <polygon points="0,18 28,18 25,38 3,38" fill="#ffe28a" stroke="#1e1e24" stroke-width="2.2" stroke-linejoin="round"/>
+          </g>
+        </svg>
+      `
+    };
+
+    /**
+     * Portada con "Razona UdeA" y "Con Vale Muriel" exclusivamente en ella
+     */
+    function heroDesignBlock(mainTitle, subPillText, compact = false) {
+      if (compact) {
+        return `
+          <div class="relative z-10 flex items-center justify-center gap-3 py-1 text-center">
+            <span class="inline-block w-3 h-3 rounded-full bg-[#f7b8c8] border-2 border-[#1e1e24]"></span>
+            <h2 class="font-display text-4xl lg:text-5xl font-bold leading-tight title-cute">
+              ${mainTitle}
+            </h2>
+            <span class="inline-block w-3 h-3 rounded-full bg-[#c9e29b] border-2 border-[#1e1e24]"></span>
+          </div>
+        `;
+      }
+      return `
+        ${CUTE_ART.coverBlobs}
+        <div class="relative z-10 flex-1 w-full h-full flex items-center justify-center">
+          <div class="absolute top-1 left-2 transition-transform duration-300 hover:scale-105">
+            <div class="w-56 h-40 [&>svg]:w-full [&>svg]:h-full">${CUTE_ART.coverAlarmAndPad}</div>
+          </div>
+          <div class="absolute top-0 right-2 transition-transform duration-300 hover:scale-105">
+            <div class="w-64 h-48 [&>svg]:w-full [&>svg]:h-full">${CUTE_ART.coverRocketPencilBuddy}</div>
+          </div>
+          <div class="absolute -bottom-6 left-2 transition-transform duration-300 hover:scale-105">
+            <div class="w-60 h-52 [&>svg]:w-full [&>svg]:h-full">${CUTE_ART.coverProtractorBuddy}</div>
+          </div>
+          <div class="absolute -bottom-6 right-2 transition-transform duration-300 hover:scale-105">
+            <div class="w-68 h-52 [&>svg]:w-full [&>svg]:h-full">${CUTE_ART.coverDeskCaddyBooks}</div>
+          </div>
+
+          <div class="relative z-10 flex flex-col items-center text-center max-w-3xl mx-auto px-6 py-5 rounded-[40px] cover-title-halo">
+            <span class="inline-flex items-center gap-1.5 px-4 py-1 rounded-full bg-[#f7b8c8] border-2 border-[#1e1e24] font-cute text-lg font-bold text-[#1e1e24] mb-3 shadow-[2px_3px_0_#1e1e24]">
+              ✦ Razona UdeA ✦
+            </span>
+            <h1 class="font-display text-[5.2rem] font-bold leading-[1.03] title-cute mb-5">
+              Números de<br/>Fibonacci
+            </h1>
+            <div class="cover-creator-badge inline-flex items-center gap-2 px-7 py-2 rounded-full font-cute text-4xl font-bold">
+              <span>♡</span>
+              <span>${subPillText}</span>
+              <span>♡</span>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /**
+     * Auxiliares SVG de alta precisión para las láminas y ejercicios de Fibonacci
+     */
+
+    // Lámina teoria_regla.png: 12 casillas pastel con los arcos superiores sumando los dos anteriores
+    function renderFibonacciRuleSVG() {
+      const nums = [1, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89, 144];
+      const colors = ["#fde6d2", "#dcecf8", "#cbe8d6", "#e8daf5"];
+      const boxW = 74, boxH = 64, gap = 6, x0 = 18, yBox = 44;
+      let boxes = "";
+      let arcs = "";
+
+      nums.forEach((val, i) => {
+        const x = x0 + i * (boxW + gap);
+        boxes += `
+          <rect x="${x}" y="${yBox}" width="${boxW}" height="${boxH}" fill="${colors[i % 4]}" stroke="#1e293b" stroke-width="2"/>
+          <text x="${x + boxW / 2}" y="${yBox + 39}" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="20" font-weight="700" fill="#1e3a5f">${val}</text>
+        `;
+      });
+
+      // Arcos desde (i-2) e (i-1) hacia (i)
+      for (let i = 2; i < nums.length; i++) {
+        const cxTarget = x0 + i * (boxW + gap) + boxW / 2 - 4;
+        const cxPrev1 = x0 + (i - 1) * (boxW + gap) + boxW / 2;
+        const cxPrev2 = x0 + (i - 2) * (boxW + gap) + boxW / 2;
+        arcs += `
+          <path d="M ${cxPrev2},${yBox - 4} Q ${(cxPrev2 + cxTarget) / 2},4 ${cxTarget},${yBox - 4}" fill="none" stroke="#64748b" stroke-width="1.3"/>
+          <path d="M ${cxPrev1},${yBox - 4} Q ${(cxPrev1 + cxTarget) / 2},20 ${cxTarget},${yBox - 4}" fill="none" stroke="#94a3b8" stroke-width="1.2"/>
+          <polygon points="${cxTarget},${yBox - 3} ${cxTarget - 4},${yBox - 9} ${cxTarget + 2},${yBox - 9}" fill="#64748b"/>
+        `;
+      }
+
+      return `
+        <svg class="w-full h-32 overflow-visible" viewBox="0 0 990 120" aria-hidden="true">
+          ${arcs}
+          ${boxes}
+        </svg>
+      `;
+    }
+
+    // Rectángulo de Fibonacci 21 x 13 (para teoria_espiral.png y Ejercicio 6: camino de diagonales)
+    // mode: "spiral" | "diag-plain" | "diag-color"
+    function renderFibonacciRectSVG(mode = "spiral") {
+      const u = 18.5;
+      const ox = 36, oy = 24;
+      const colored = mode !== "diag-plain";
+
+      // Cuadrados de lados 13, 8, 5, 3, 2, 1, 1 en coordenadas de cuadrícula (21 x 13)
+      const squares = [
+        { x: 0, y: 0, s: 13, fill: "#fde6d2", label: "13" },
+        { x: 13, y: 0, s: 8, fill: "#dcecf8", label: "8" },
+        { x: 16, y: 8, s: 5, fill: "#cbe8d6", label: "5" },
+        { x: 13, y: 10, s: 3, fill: "#e8daf5", label: "3" },
+        { x: 13, y: 8, s: 2, fill: "#fef3c7", label: "2" },
+        { x: 15, y: 8, s: 1, fill: "#fde6d2", label: "" },
+        { x: 15, y: 9, s: 1, fill: "#dcecf8", label: "" }
+      ];
+
+      let rects = "";
+      squares.forEach(sq => {
+        const px = ox + sq.x * u;
+        const py = oy + sq.y * u;
+        const pw = sq.s * u;
+        rects += `<rect x="${px}" y="${py}" width="${pw}" height="${pw}" fill="${colored ? sq.fill : "#f8f5ec"}" stroke="#1e293b" stroke-width="2"/>`;
+        if (sq.label) {
+          const fs = sq.s >= 5 ? 17 : 13;
+          rects += `<text x="${px + pw / 2}" y="${py + pw / 2 + 6}" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="${fs}" font-weight="700" fill="#1e3a5f">${sq.label}</text>`;
+        }
+      });
+
+      // Puntos clave en píxeles: (0,13) -> (13,0) -> (21,8) -> (16,13) -> (13,10) -> (15,8) -> (16,9) -> (15,10)
+      const P = (gx, gy) => `${(ox + gx * u).toFixed(2)},${(oy + gy * u).toFixed(2)}`;
+      let overlay = "";
+
+      if (mode === "spiral") {
+        const r13 = (13 * u).toFixed(2), r8 = (8 * u).toFixed(2), r5 = (5 * u).toFixed(2);
+        const r3 = (3 * u).toFixed(2), r2 = (2 * u).toFixed(2), r1 = (1 * u).toFixed(2);
+        overlay = `
+          <path d="M ${P(0, 13)}
+                   A ${r13},${r13} 0 0,1 ${P(13, 0)}
+                   A ${r8},${r8} 0 0,1 ${P(21, 8)}
+                   A ${r5},${r5} 0 0,1 ${P(16, 13)}
+                   A ${r3},${r3} 0 0,1 ${P(13, 10)}
+                   A ${r2},${r2} 0 0,1 ${P(15, 8)}
+                   A ${r1},${r1} 0 0,1 ${P(16, 9)}
+                   A ${r1},${r1} 0 0,1 ${P(15, 10)}"
+                fill="none" stroke="#d97724" stroke-width="3.2" stroke-linecap="round"/>
+        `;
+      } else {
+        const strokeCol = mode === "diag-color" ? "#d97724" : "#1e1e24";
+        const pts = [
+          P(0, 13), P(13, 0), P(21, 8), P(16, 13),
+          P(13, 10), P(15, 8), P(16, 9), P(15, 10)
+        ].join(" ");
+        overlay = `
+          <polyline points="${pts}" fill="none" stroke="${strokeCol}" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <!-- Medidas exteriores de referencia -->
+          <text x="14" y="${oy + 6.5 * u}" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="15" font-weight="700" fill="#64748b">13</text>
+          <text x="${ox + 17 * u}" y="${oy - 8}" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="15" font-weight="700" fill="#64748b">8</text>
+          <text x="${ox + 21 * u + 16}" y="${oy + 10.5 * u}" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="15" font-weight="700" fill="#64748b">5</text>
+          <text x="${ox + 14.5 * u}" y="${oy + 13 * u + 18}" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="15" font-weight="700" fill="#64748b">3</text>
+        `;
+      }
+
+      return `
+        <svg class="w-full max-w-md h-64 overflow-visible" viewBox="0 0 456 290" aria-hidden="true">
+          ${rects}
+          ${overlay}
+        </svg>
+      `;
+    }
+
+    // Ejercicio 1: Tiras de sustitución de letras (A en durazno, B en azul claro)
+    function renderSustitucionRowsSVG(maxRow = 6, showCounts = false) {
+      const words = [
+        "A",
+        "B",
+        "AB",
+        "BAB",
+        "ABBAB",
+        "BABABBAB",
+        "ABBABBABABBAB"
+      ];
+      const cellW = showCounts ? 31 : 34;
+      const cellH = showCounts ? 30 : 34;
+      const gapY = showCounts ? 38 : 43;
+      let out = "";
+
+      for (let i = 0; i < maxRow; i++) {
+        const w = words[i];
+        const y = 8 + i * gapY;
+        out += `<text x="8" y="${y + cellH * 0.68}" font-family="Fredoka, sans-serif" font-size="14" font-weight="700" fill="#64748b">${i + 1})</text>`;
+
+        for (let k = 0; k < w.length; k++) {
+          const ch = w[k];
+          const x = 36 + k * cellW;
+          const isRow7 = i === 6;
+          // En la fila 7 resaltamos el bloque de la 5 (primeras 5 letras) y de la 6 (últimas 8 letras)
+          const fill = isRow7
+            ? (k < 5 ? "#cbe8d6" : "#dcecf8")
+            : (ch === "A" ? "#fde6d2" : "#dcecf8");
+          out += `
+            <rect x="${x}" y="${y}" width="${cellW}" height="${cellH}" fill="${fill}" stroke="#1e293b" stroke-width="1.8"/>
+            <text x="${x + cellW / 2}" y="${y + cellH * 0.68}" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="14" font-weight="700" fill="#1e3a5f">${ch}</text>
+          `;
+        }
+
+        if (showCounts) {
+          const countX = 36 + words[6].length * cellW + 18;
+          const label = w.length === 1 ? "1 símbolo" : `${w.length} símbolos`;
+          out += `<text x="${countX}" y="${y + cellH * 0.68}" font-family="Fredoka, sans-serif" font-size="14" font-weight="700" fill="${i === 6 ? "#2d8a56" : "#64748b"}">${label}</text>`;
+        }
+      }
+
+      const vbW = showCounts ? 565 : 350;
+      const vbH = 12 + maxRow * gapY;
+      return `
+        <svg class="w-full ${showCounts ? "max-w-2xl h-64" : "max-w-sm h-60"} overflow-visible" viewBox="0 0 ${vbW} ${vbH}" aria-hidden="true">
+          ${out}
+        </svg>
+      `;
+    }
+
+    // Escalera para Escena 3 y Ejercicio 3 (Camila sube 5 escalones de 1 en 1 o de 2 en 2)
+    function renderEscaleraSVG(steps = 5) {
+      const sw = 54, sh = 34;
+      const baseX = 32, baseY = 210;
+      let pathD = `M ${baseX - 18},${baseY} L ${baseX},${baseY}`;
+      let labels = "";
+
+      for (let i = 1; i <= steps; i++) {
+        const x1 = baseX + (i - 1) * sw;
+        const yTop = baseY - i * sh;
+        const x2 = baseX + i * sw;
+        pathD += ` L ${x1},${yTop} L ${x2},${yTop}`;
+        labels += `<text x="${x1 + sw / 2}" y="${yTop + 22}" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="15" font-weight="700" fill="#1e3a5f">${i}</text>`;
+      }
+      const endX = baseX + steps * sw;
+      const topY = baseY - steps * sh;
+      pathD += ` L ${endX + 20},${topY} L ${endX + 20},${baseY} Z`;
+
+      // Arcos de salto de 1 escalón y de 2 escalones
+      const arc1 = `<path d="M ${baseX - 8},${baseY - 4} Q ${baseX + 10},${baseY - sh - 22} ${baseX + sw / 2 - 4},${baseY - sh - 4}" fill="none" stroke="#2d8a56" stroke-width="2.6" stroke-dasharray="4,3"/>`;
+      const arc2 = `<path d="M ${baseX + sw / 2 + 4},${baseY - sh - 4} Q ${baseX + 1.5 * sw},${baseY - 3 * sh - 32} ${baseX + 2.5 * sw},${baseY - 3 * sh - 4}" fill="none" stroke="#d97724" stroke-width="2.6"/>`;
+
+      return `
+        <svg class="w-full max-w-md h-52 overflow-visible" viewBox="0 0 365 230" aria-hidden="true">
+          <path d="${pathD}" fill="#fde6d2" stroke="#1e293b" stroke-width="2.6" stroke-linejoin="round"/>
+          ${labels}
+          ${arc1}
+          ${arc2}
+          <text x="112" y="42" font-family="Fredoka, sans-serif" font-size="14" font-weight="700" fill="#2d8a56">+1 escalón</text>
+          <text x="148" y="18" font-family="Fredoka, sans-serif" font-size="14" font-weight="700" fill="#d97724">+2 escalones</text>
+        </svg>
+      `;
+    }
+
+    // Ejercicio 4: Triángulo de Pascal alineado a la izquierda con las 10 diagonales de Fibonacci
+    function renderPascalFibonacciSVG(isSolution = false) {
+      // Construir valores binomiales C(r, c) para 10 filas (r = 0..9)
+      const C = [];
+      for (let r = 0; r < 10; r++) {
+        C[r] = [];
+        for (let c = 0; c <= r; c++) {
+          if (c === 0 || c === r) C[r][c] = 1;
+          else C[r][c] = C[r - 1][c - 1] + C[r - 1][c];
+        }
+      }
+
+      const gap = 36, x0 = 64, y0 = 36, rad = 14.5;
+      const diagColors = [
+        "#d97724", "#1e3a5f", "#2d8a56", "#7c5cbf", "#c0392b",
+        "#2980b9", "#d97724", "#2d8a56", "#7c5cbf", "#b03a2e"
+      ];
+      const fibSums = [1, 1, 2, 3, 5, 8, 13, 21, 34, 55];
+
+      let lines = "";
+      // Cada diagonal d (0..9) pasa por los círculos con r + c = d (pendiente 45° hacia arriba-derecha)
+      for (let d = 0; d < 10; d++) {
+        const col = isSolution ? diagColors[d] : "#7f8c8d";
+        const maxC = Math.floor(d / 2);
+        const rStart = d, cStart = 0;
+        const rEnd = d - maxC, cEnd = maxC;
+
+        let x1 = x0 + cStart * gap - 22;
+        let y1 = y0 + rStart * gap + 22;
+        let x2 = x0 + cEnd * gap + 22;
+        let y2 = y0 + rEnd * gap - 22;
+
+        if (d <= 1) {
+          x1 = x0 - 12;
+          y1 = y0 + d * gap + 12;
+          x2 = x0 + 44;
+          y2 = y0 + d * gap - 44;
+        }
+
+        lines += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-width="${isSolution && d === 9 ? 2.6 : 1.7}"/>`;
+
+        if (isSolution) {
+          if (d <= 1) {
+            lines += `<text x="${x2 + 6}" y="${y2 + 4}" font-family="Fredoka, sans-serif" font-size="14" font-weight="700" fill="${col}">${fibSums[d]}</text>`;
+          } else {
+            lines += `<text x="${x1 - 6}" y="${y1 + 5}" text-anchor="end" font-family="Fredoka, sans-serif" font-size="${d === 9 ? 16 : 14}" font-weight="700" fill="${col}">${fibSums[d]}</text>`;
+          }
+        }
+      }
+
+      let circles = "";
+      for (let r = 0; r < 10; r++) {
+        for (let c = 0; c <= r; c++) {
+          const cx = x0 + c * gap;
+          const cy = y0 + r * gap;
+          const showVal = isSolution || r <= 3 || c === 0 || c === r;
+          const val = C[r][c];
+          const fs = val >= 100 ? 10.5 : (val >= 10 ? 12 : 13);
+          const isDiag10 = isSolution && (r + c === 9);
+          circles += `
+            <circle cx="${cx}" cy="${cy}" r="${rad}" fill="${isDiag10 ? "#fde6d2" : "#ffffff"}" stroke="#1e3a5f" stroke-width="1.8"/>
+            ${showVal ? `<text x="${cx}" y="${cy + 4.5}" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="${fs}" font-weight="700" fill="#1e3a5f">${val}</text>` : ""}
+          `;
+        }
+      }
+
+      return `
+        <svg class="w-full max-w-md h-80 overflow-visible" viewBox="0 -14 425 402" aria-hidden="true">
+          ${lines}
+          ${circles}
+        </svg>
+      `;
+    }
+
+    /**
+     * Definición completa de las 25 diapositivas (sin fuentes en los ejercicios y sin guiones)
+     */
+    const slides = [
+      // 0: Portada principal
+      {
+        label: "Portada",
+        render: () => `
+          ${heroDesignBlock("Números de Fibonacci", "Con Vale Muriel", false)}
+        `
+      },
+
+      // 1: Escena 1 - Gancho (girasoles, piñas y conejos de Fibonacci) + 3 objetivos
+      {
+        label: "1. Girasoles, piñas y objetivos",
+        render: () => `
+          ${PASTEL_BLOBS}
+          <div class="relative z-10 flex-1 flex flex-col justify-between gap-4">
+            ${heroDesignBlock("Números de Fibonacci", "", true)}
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-4xl mx-auto w-full">
+              <!-- Girasol con espirales 21 y 34 -->
+              <div class="kawaii-dashed-box p-4 flex items-center justify-center gap-4">
+                <svg class="w-24 h-24 shrink-0 overflow-visible" viewBox="0 0 110 110" aria-hidden="true">
+                  ${Array.from({ length: 12 }, (_, k) => {
+                    const ang = k * 30;
+                    return `<ellipse cx="55" cy="18" rx="9" ry="18" transform="rotate(${ang} 55 55)" fill="#ffe28a" stroke="#1e1e24" stroke-width="2"/>`;
+                  }).join("")}
+                  <circle cx="55" cy="55" r="24" fill="#9c6644" stroke="#1e1e24" stroke-width="2.4"/>
+                  <!-- Puntitos en espiral de Fibonacci -->
+                  ${Array.from({ length: 16 }, (_, i) => {
+                    const a = i * 2.39996;
+                    const r = 4.2 * Math.sqrt(i + 1);
+                    return `<circle cx="${(55 + r * Math.cos(a)).toFixed(1)}" cy="${(55 + r * Math.sin(a)).toFixed(1)}" r="2.2" fill="#ffe28a"/>`;
+                  }).join("")}
+                </svg>
+                <div>
+                  <p class="font-display text-xl sm:text-2xl font-bold text-[#e5865a]">Girasoles y piñas</p>
+                  <p class="text-base sm:text-lg font-bold text-[#1e1e24]">Espirales: <span class="text-[#2d8a56]">8 y 13 · 21 y 34 · 34 y 55</span></p>
+                </div>
+              </div>
+
+              <!-- Conejitos de Leonardo de Pisa (1202) -->
+              <div class="kawaii-dashed-box p-4 flex items-center justify-center gap-4">
+                <svg class="w-24 h-24 shrink-0 overflow-visible" viewBox="0 0 110 110" aria-hidden="true">
+                  <ellipse cx="42" cy="30" rx="8" ry="20" transform="rotate(-10 42 30)" fill="#ffffff" stroke="#1e1e24" stroke-width="2.4"/>
+                  <ellipse cx="42" cy="31" rx="4" ry="13" transform="rotate(-10 42 31)" fill="#f7b8c8"/>
+                  <ellipse cx="68" cy="30" rx="8" ry="20" transform="rotate(10 68 30)" fill="#ffffff" stroke="#1e1e24" stroke-width="2.4"/>
+                  <ellipse cx="68" cy="31" rx="4" ry="13" transform="rotate(10 68 31)" fill="#f7b8c8"/>
+                  <ellipse cx="55" cy="68" rx="30" ry="26" fill="#ffffff" stroke="#1e1e24" stroke-width="2.5"/>
+                  <circle cx="45" cy="66" r="2.8" fill="#1e1e24"/>
+                  <circle cx="65" cy="66" r="2.8" fill="#1e1e24"/>
+                  <ellipse cx="38" cy="72" rx="5" ry="2.8" fill="#f7b8c8"/>
+                  <ellipse cx="72" cy="72" rx="5" ry="2.8" fill="#f7b8c8"/>
+                  <path d="M51,71 Q55,76 59,71" fill="none" stroke="#1e1e24" stroke-width="2.2" stroke-linecap="round"/>
+                </svg>
+                <div>
+                  <p class="font-display text-xl sm:text-2xl font-bold text-[#4a6fa5]">Fibonacci (1202)</p>
+                  <p class="text-base sm:text-lg font-bold text-[#1e1e24]">Parejas de conejos mes a mes:<br/><span class="text-[#e5865a]">1, 1, 2, 3, 5, 8, 13...</span></p>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-base sm:text-lg">
+              <div class="doodle-card p-4 bg-white flex items-start gap-3">
+                <span class="w-9 h-9 rounded-full bg-[#f7b8c8] text-[#1e1e24] font-display font-bold flex items-center justify-center shrink-0 border-2 border-[#1e1e24]">01.</span>
+                <p class="font-bold text-[#1e1e24] leading-snug">Reconocer y aplicar la regla de Fibonacci</p>
+              </div>
+              <div class="doodle-card p-4 bg-white flex items-start gap-3">
+                <span class="w-9 h-9 rounded-full bg-[#c9e29b] text-[#1e1e24] font-display font-bold flex items-center justify-center shrink-0 border-2 border-[#1e1e24]">02.</span>
+                <p class="font-bold text-[#1e1e24] leading-snug">Encontrarla escondida en escaleras, palabras, espirales y Pascal</p>
+              </div>
+              <div class="doodle-card p-4 bg-white flex items-start gap-3">
+                <span class="w-9 h-9 rounded-full bg-[#bdd7e7] text-[#1e1e24] font-display font-bold flex items-center justify-center shrink-0 border-2 border-[#1e1e24]">03.</span>
+                <p class="font-bold text-[#1e1e24] leading-snug">Usar las propiedades de paridad y suma que más salen en el examen</p>
+              </div>
+            </div>
+
+            <div class="flex justify-between items-end -mb-2">
+              ${CUTE_ART.cuteOpenBookHeartsBuddy}
+              ${CUTE_ART.cutePencilBuddy}
+            </div>
+          </div>
+        `
+      },
+
+      // 2: Escena 2 - La regla de Fibonacci (teoria_regla.png)
+      {
+        label: "2. La sucesión de Fibonacci",
+        render: () => `
+          ${PASTEL_BLOBS}
+          <div class="relative z-10 flex-1 flex flex-col justify-between gap-3">
+            ${heroDesignBlock("La sucesión de Fibonacci: 1, 1, 2, 3, 5, 8...", "", true)}
+
+            <div class="doodle-card p-5 bg-white my-auto space-y-4">
+              ${renderFibonacciRuleSVG()}
+
+              <p class="text-center font-display text-xl sm:text-2xl font-bold text-[#d97724]">
+                Cada término es la suma de los dos anteriores: &nbsp;13 = 5 + 8, &nbsp;21 = 8 + 13...
+              </p>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-base sm:text-lg font-bold pt-1">
+                <div class="p-3 rounded-2xl bg-[#fffbeb] border-2 border-[#1e1e24]">
+                  • Empieza en <strong>1, 1</strong> (a veces se numera desde <strong>F₀ y F₁</strong> y a veces desde <strong>F₁ y F₂</strong>: ¡fíjate siempre!).
+                </div>
+                <div class="p-3 rounded-2xl bg-[#eef7ff] border-2 border-[#1e1e24]">
+                  • Crece más rápido que sumar constante y más lento que duplicar: cada término es <strong>≈ 1,6 veces</strong> el anterior (número de oro).
+                </div>
+                <div class="p-3 rounded-2xl bg-[#f4faed] border-2 border-[#1e1e24] md:col-span-2 text-center text-[#2d8a56]">
+                  Se esconde en: escaleras de 1 o 2 pasos · reglas de letras · espirales de cuadrados · diagonales de Pascal
+                </div>
+              </div>
+            </div>
+          </div>
+        `
+      },
+
+      // 3: Escena 3 - Dónde se esconde Fibonacci
+      {
+        label: "3. Dónde se esconde",
+        render: () => `
+          ${PASTEL_BLOBS}
+          <div class="relative z-10 flex-1 flex flex-col justify-between gap-4">
+            ${heroDesignBlock("Dónde se esconde en los ejercicios", "", true)}
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center my-auto">
+              <!-- Escalera de 4 escalones -->
+              <div class="lg:col-span-6 doodle-card p-5 bg-white flex flex-col items-center gap-2">
+                <p class="font-display text-xl font-bold text-[#2d8a56]">1. Escaleras de 1 o 2 pasos</p>
+                ${renderEscaleraSVG(4)}
+                <p class="text-base sm:text-lg font-bold text-center text-[#1e1e24]">
+                  Último paso: vienes de <span class="text-[#2d8a56]">n − 1</span> o de <span class="text-[#d97724]">n − 2</span><br/>
+                  <span class="font-display text-[#1e3a5f]">formas(n) = formas(n − 1) + formas(n − 2)</span>
+                </p>
+              </div>
+
+              <!-- Sustitución de letras y señal clave -->
+              <div class="lg:col-span-6 doodle-card p-5 bg-white space-y-3.5 text-base sm:text-lg font-bold">
+                <p class="font-display text-xl text-[#e5865a]">2. Reglas de sustitución de letras</p>
+                <div class="p-3.5 rounded-2xl bg-[#fffbeb] border-2 border-[#1e1e24] flex items-center justify-around font-display text-xl text-[#1e3a5f]">
+                  <span>A → B</span>
+                  <span>·</span>
+                  <span>B → AB</span>
+                </div>
+                <p class="text-slate-700">
+                  También aparece en la <strong>espiral de cuadrados</strong> y en las <strong>diagonales del triángulo de Pascal</strong>.
+                </p>
+                <div class="p-3.5 rounded-2xl bg-[#f4faed] border-2 border-[#1e1e24] text-[#2d8a56] text-center font-display text-lg">
+                  Señal clave: ¡Lo de ahora se arma con lo de los dos pasos anteriores!
+                </div>
+              </div>
+            </div>
+          </div>
+        `
+      },
+
+      // 4: Escena 4 - La espiral de Fibonacci y la suma (teoria_espiral.png)
+      {
+        label: "4. La espiral de Fibonacci",
+        render: () => `
+          ${PASTEL_BLOBS}
+          <div class="relative z-10 flex-1 flex flex-col justify-between gap-4">
+            ${heroDesignBlock("La espiral de Fibonacci y la suma", "", true)}
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center my-auto">
+              <div class="lg:col-span-6 doodle-card p-5 bg-white flex items-center justify-center">
+                ${renderFibonacciRectSVG("spiral")}
+              </div>
+
+              <div class="lg:col-span-6 doodle-card p-6 bg-white space-y-3.5 text-base sm:text-lg font-bold">
+                <p class="font-display text-xl text-[#1e3a5f]">
+                  Cuadrados de lados 1, 1, 2, 3, 5, 8, 13
+                </p>
+                <p class="text-slate-700">
+                  Al pegarlos forman siempre un rectángulo perfecto (aquí de <strong>21 × 13</strong>).
+                </p>
+                <div class="p-4 rounded-2xl bg-[#fff7ed] border-2 border-[#1e1e24] space-y-1.5">
+                  <p class="font-display text-xl text-[#1e3a5f]">Suma de los primeros términos:</p>
+                  <p class="font-display text-2xl text-[#d97724]">1 + 1 + 2 + 3 + 5 + 8 + 13 = 33</p>
+                  <p class="text-[#2d8a56]">= 34 − 1 &nbsp;(el que sigue al siguiente, menos 1)</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        `
+      },
+
+      // 5: Escena 5 - Propiedades que más salen en el examen (teoria_propiedades.png)
+      {
+        label: "5. Propiedades y primos de Fibonacci",
+        render: () => `
+          ${PASTEL_BLOBS}
+          <div class="relative z-10 flex-1 flex flex-col justify-between gap-3">
+            ${heroDesignBlock("Propiedades que más salen en el examen", "", true)}
+
+            <div class="doodle-card p-5 bg-white my-auto space-y-3.5">
+              <!-- Tira de paridad: impar, impar, PAR... -->
+              <div class="grid grid-cols-12 gap-1.5 text-center">
+                ${[1, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89, 144].map((n, idx) => {
+                  const isEven = n % 2 === 0;
+                  return `
+                    <div class="flex flex-col items-center">
+                      <div class="w-full py-2.5 rounded-xl border-2 border-[#1e293b] font-display text-lg font-bold ${
+                        isEven ? "bg-[#cbe8d6] text-[#1e3a5f]" : "bg-[#fde6d2] text-[#1e3a5f]"
+                      }">${n}</div>
+                      <span class="text-sm font-bold mt-1 ${isEven ? "text-[#2d8a56]" : "text-[#d97724]"}">${isEven ? "par" : "impar"}</span>
+                    </div>
+                  `;
+                }).join("")}
+              </div>
+
+              <div class="space-y-2 text-base sm:text-lg font-bold pt-1">
+                <p class="text-[#1e3a5f] font-display text-xl">• Paridad: impar, impar, PAR... se repite cada 3 términos (un par cada 3)</p>
+                <p>• Suma de los primeros n términos = el término (n + 2), menos 1 &nbsp;<span class="text-[#2d8a56]">(1 + 1 + 2 + 3 + 5 = 13 − 1 = 12)</span></p>
+                <p>• Escaleras (de 1 o 2 pasos) y diagonales suaves de Pascal = Fibonacci</p>
+                <p class="text-[#d97724]">• "Primos" de Fibonacci: misma regla con otro inicio (2, 5, 7, 12, 19...) o con otra operación (× o −: 7, 2, 14...) → <strong>buscar ciclos</strong></p>
+              </div>
+            </div>
+          </div>
+        `
+      },
+
+      // 6: Escena 6 - Cinco trucos estratégicos
+      {
+        label: "6. Cinco trucos estratégicos",
+        render: () => `
+          ${PASTEL_BLOBS}
+          <div class="relative z-10 flex-1 flex flex-col justify-between gap-3">
+            ${heroDesignBlock("Cinco trucos estratégicos", "", true)}
+
+            <table class="w-full text-left border-collapse doodle-card bg-white overflow-hidden my-auto">
+              <thead>
+                <tr class="bg-[#c9e29b] text-[#1e1e24] text-base sm:text-lg font-display">
+                  <th class="py-2.5 px-4 border-b-2 border-[#1e1e24]">Truco</th>
+                  <th class="py-2.5 px-4 border-b-2 border-[#1e1e24]">En qué consiste</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y-2 divide-[#f0e8d5] text-base sm:text-lg">
+                <tr>
+                  <td class="py-2.5 px-4 font-bold text-[#e5865a]">1. Mira los primeros términos</td>
+                  <td class="py-2.5 px-4">Escribe los primeros valores y comprueba si cada uno es la suma de los dos anteriores.</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-4 font-bold text-[#e5865a]">2. ¿Desde dónde llegué?</td>
+                  <td class="py-2.5 px-4">En conteos (escaleras, caminos), pregúntate desde qué posiciones pudiste llegar en el último paso.</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-4 font-bold text-[#e5865a]">3. Suma relámpago</td>
+                  <td class="py-2.5 px-4">Suma de los primeros Fibonacci = <strong>el que sigue al siguiente, menos 1</strong>.</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-4 font-bold text-[#e5865a]">4. Un par cada 3</td>
+                  <td class="py-2.5 px-4">El patrón impar, impar, PAR se repite siempre en bloques de 3 términos.</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-4 font-bold text-[#e5865a]">5. Otras operaciones → ciclos</td>
+                  <td class="py-2.5 px-4">Si multiplican o restan los dos anteriores, anota las unidades y busca el ciclo que se repite.</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <div class="flex justify-end -mb-2">
+              ${CUTE_ART.cuteLaptopBuddy}
+            </div>
+          </div>
+        `
+      },
+
+      // 7: Escena 6 - Errores frecuentes
+      {
+        label: "7. Errores frecuentes",
+        render: () => `
+          ${PASTEL_BLOBS}
+          <div class="relative z-10 flex-1 flex flex-col justify-between gap-4">
+            ${heroDesignBlock("Errores frecuentes", "", true)}
+
+            <div class="cute-panel p-6 bg-[#fff5f7] my-auto">
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-base sm:text-lg font-bold text-[#1e1e24]">
+                <div class="p-4 rounded-2xl bg-white border-2 border-[#1e1e24]">
+                  <span class="text-[#e5865a] font-display mr-1">(1)</span> Contar mal la posición por no fijarse si el ejercicio empieza en <strong>F₀</strong> o en <strong>F₁</strong>.
+                </div>
+                <div class="p-4 rounded-2xl bg-white border-2 border-[#1e1e24]">
+                  <span class="text-[#e5865a] font-display mr-1">(2)</span> Sumar el término anterior con su número de posición en vez de sumar los dos términos anteriores.
+                </div>
+                <div class="p-4 rounded-2xl bg-white border-2 border-[#1e1e24]">
+                  <span class="text-[#e5865a] font-display mr-1">(3)</span> En las escaleras, olvidar que el orden importa (subir <strong>1 + 2</strong> es distinto de subir <strong>2 + 1</strong>).
+                </div>
+                <div class="p-4 rounded-2xl bg-white border-2 border-[#1e1e24]">
+                  <span class="text-[#e5865a] font-display mr-1">(4)</span> Pensar que todas las sucesiones "de sumar los dos anteriores" empiezan obligatoriamente en 1, 1.
+                </div>
+              </div>
+            </div>
+
+            <div class="flex justify-between items-end -mb-2">
+              ${CUTE_ART.cuteCrayonNote}
+              ${CUTE_ART.cuteRulerBuddy}
+            </div>
+          </div>
+        `
+      },
+
+      // 8: Ejercicio 1 - Enunciado (La regla de sustitución)
+      {
+        label: "8. Ejercicio 1: Enunciado",
+        render: () => `
+          ${PASTEL_BLOBS}
+          <div class="relative z-10 w-full bg-[#ffe58f] text-[#1e1e24] rounded-2xl px-4 py-3 border-2 border-[#1e1e24] flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div class="font-display text-lg sm:text-2xl font-bold">
+              EJERCICIO 1 · La regla de sustitución
+            </div>
+            <div class="text-sm sm:text-base font-bold bg-white px-3 py-0.5 rounded-full border-2 border-[#1e1e24]">
+              Fibonacci en palabras | Nivel Básico
+            </div>
+          </div>
+
+          <div class="relative z-10 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-5 items-center text-base sm:text-lg">
+            <div class="lg:col-span-6 flex flex-col gap-2.5">
+              <p class="leading-relaxed">
+                Se construye un sistema que comienza con el símbolo A junto con una regla de sustitución así: para obtener una nueva expresión, sustituya cada símbolo <strong>A por B</strong> y cada símbolo <strong>B por AB</strong>.
+                <br/>1) A &nbsp; 2) B &nbsp; 3) AB &nbsp; 4) BAB &nbsp; 5) ABBAB &nbsp; 6) BABABBAB
+              </p>
+              <p class="font-bold text-lg sm:text-xl text-[#4a6fa5]">
+                Aplicando la regla anterior y continuando con la secuencia, la expresión 7 sería:
+              </p>
+              <div class="grid grid-cols-2 gap-2.5 mt-1 font-bold text-base">
+                <div class="px-3 py-2 rounded-2xl bg-white border-2 border-[#1e1e24]"><span class="text-[#e5865a] mr-1.5">A.</span> ABBABBABABBAB</div>
+                <div class="px-3 py-2 rounded-2xl bg-white border-2 border-[#1e1e24]"><span class="text-[#e5865a] mr-1.5">B.</span> BBABABBABAABB</div>
+                <div class="px-3 py-2 rounded-2xl bg-white border-2 border-[#1e1e24]"><span class="text-[#e5865a] mr-1.5">C.</span> ABAABAABBAAAB</div>
+                <div class="px-3 py-2 rounded-2xl bg-white border-2 border-[#1e1e24]"><span class="text-[#e5865a] mr-1.5">D.</span> ABAABBABBAABB</div>
+              </div>
+            </div>
+
+            <div class="lg:col-span-6 doodle-card p-4 bg-white flex flex-col items-center gap-2">
+              ${renderSustitucionRowsSVG(6, false)}
+              <p class="font-display text-lg font-bold text-[#d97724]">
+                B → AB &nbsp;&nbsp;&nbsp; A → B
+              </p>
+            </div>
+          </div>
+        `
+      },
+
+      // 9: Ejercicio 1 - Solución
+      {
+        label: "9. Ejercicio 1: Solución",
+        render: () => `
+          ${PASTEL_BLOBS}
+          <div class="relative z-10 flex-1 flex flex-col items-center justify-center gap-3 my-auto">
+            <div class="doodle-card p-5 bg-white w-full max-w-4xl flex justify-center">
+              ${renderSustitucionRowsSVG(7, true)}
+            </div>
+            <p class="font-display text-lg sm:text-xl font-bold text-[#1e3a5f]">
+              Truco: expresión 7 = expresión 5 + expresión 6 = <span class="text-[#2d8a56]">ABBAB</span> + <span class="text-[#4a6fa5]">BABABBAB</span>
+            </p>
+            <div class="px-6 py-2 rounded-full bg-[#c9e29b]/70 border-2 border-[#1e1e24] text-center font-bold text-lg sm:text-2xl text-[#2d8a56]">
+              ABBABBABABBAB &nbsp;→&nbsp; Respuesta: A
+            </div>
+          </div>
+        `
+      },
+
+      // 10: Ejercicio 2 - Enunciado (¿Cuántos símbolos?)
+      {
+        label: "10. Ejercicio 2: Enunciado",
+        render: () => `
+          ${PASTEL_BLOBS}
+          <div class="relative z-10 w-full bg-[#ffe58f] text-[#1e1e24] rounded-2xl px-4 py-3 border-2 border-[#1e1e24] flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div class="font-display text-lg sm:text-2xl font-bold">
+              EJERCICIO 2 · ¿Cuántos símbolos?
+            </div>
+            <div class="text-sm sm:text-base font-bold bg-white px-3 py-0.5 rounded-full border-2 border-[#1e1e24]">
+              Sucesión de Fibonacci | Nivel Básico
+            </div>
+          </div>
+
+          <div class="relative z-10 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center text-base sm:text-lg">
+            <div class="lg:col-span-5 flex flex-col gap-3">
+              <p class="leading-relaxed">
+                La tabla muestra el número de símbolos que requiere cada expresión (de la regla de sustitución anterior), en el orden en que se obtienen.
+              </p>
+              <p class="font-bold text-lg sm:text-xl text-[#4a6fa5]">
+                De acuerdo con lo anterior, el número de símbolos en la novena expresión sería:
+              </p>
+              <div class="grid grid-cols-2 gap-2.5 mt-1 font-bold">
+                <div class="px-3.5 py-2 rounded-2xl bg-white border-2 border-[#1e1e24]"><span class="text-[#e5865a] mr-2">A.</span> 13</div>
+                <div class="px-3.5 py-2 rounded-2xl bg-white border-2 border-[#1e1e24]"><span class="text-[#e5865a] mr-2">B.</span> 21</div>
+                <div class="px-3.5 py-2 rounded-2xl bg-white border-2 border-[#1e1e24]"><span class="text-[#e5865a] mr-2">C.</span> 28</div>
+                <div class="px-3.5 py-2 rounded-2xl bg-white border-2 border-[#1e1e24]"><span class="text-[#e5865a] mr-2">D.</span> 34</div>
+              </div>
+            </div>
+
+            <div class="lg:col-span-7 doodle-card p-5 bg-white">
+              <table class="w-full text-center border-collapse border-2 border-[#1e3a5f] text-lg font-bold">
+                <thead>
+                  <tr class="bg-[#eef7ff] font-display text-[#1e3a5f]">
+                    <th class="py-3 px-3 border border-[#1e3a5f]">Orden</th>
+                    ${["1.º", "2.º", "3.º", "4.º", "5.º", "6.º"].map(o => `<th class="py-3 px-3 border border-[#1e3a5f]">${o}</th>`).join("")}
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="py-3.5 px-3 border border-[#1e3a5f] bg-[#eef7ff] font-display text-[#1e3a5f]">N.º de símbolos</td>
+                    ${[1, 1, 2, 3, 5, 8].map(v => `<td class="py-3.5 px-3 border border-[#1e3a5f] font-display text-xl">${v}</td>`).join("")}
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `
+      },
+
+      // 11: Ejercicio 2 - Solución
+      {
+        label: "11. Ejercicio 2: Solución",
+        render: () => `
+          ${PASTEL_BLOBS}
+          <div class="relative z-10 flex-1 flex flex-col items-center justify-center gap-5 my-auto">
+            <div class="doodle-card p-6 bg-white w-full max-w-4xl">
+              <table class="w-full text-center border-collapse border-2 border-[#1e3a5f] text-lg font-bold">
+                <thead>
+                  <tr class="bg-[#eef7ff] font-display text-[#1e3a5f]">
+                    <th class="py-3 px-3 border border-[#1e3a5f]">Orden</th>
+                    ${["1.º", "2.º", "3.º", "4.º", "5.º", "6.º", "7.º", "8.º", "9.º"].map(o => `<th class="py-3 px-2.5 border border-[#1e3a5f]">${o}</th>`).join("")}
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="py-3.5 px-3 border border-[#1e3a5f] bg-[#eef7ff] font-display text-[#1e3a5f]">N.º de símbolos</td>
+                    ${[1, 1, 2, 3, 5, 8, 13, 21, 34].map((v, i) => `
+                      <td class="py-3.5 px-2.5 border border-[#1e3a5f] font-display text-xl ${i >= 6 ? "bg-[#cbe8d6] text-[#2d8a56]" : "text-[#1e3a5f]"}">${v}</td>
+                    `).join("")}
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <p class="font-display text-xl sm:text-2xl font-bold text-[#1e3a5f]">
+              Cada número es la suma de los dos anteriores: &nbsp;5 + 8 = 13 · 8 + 13 = 21 · 13 + 21 = 34
+            </p>
+            <div class="px-6 py-2 rounded-full bg-[#c9e29b]/70 border-2 border-[#1e1e24] text-center font-bold text-lg sm:text-2xl text-[#2d8a56]">
+              Novena expresión: 34 símbolos &nbsp;→&nbsp; Respuesta: D. 34
+            </div>
+          </div>
+        `
+      },
+
+      // 12: Ejercicio 3 - Enunciado (Los escalones de Camila)
+      {
+        label: "12. Ejercicio 3: Enunciado",
+        render: () => `
+          ${PASTEL_BLOBS}
+          <div class="relative z-10 w-full bg-[#ffe58f] text-[#1e1e24] rounded-2xl px-4 py-3 border-2 border-[#1e1e24] flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div class="font-display text-lg sm:text-2xl font-bold">
+              EJERCICIO 3 · Los escalones de Camila
+            </div>
+            <div class="text-sm sm:text-base font-bold bg-white px-3 py-0.5 rounded-full border-2 border-[#1e1e24]">
+              Fibonacci escondido | Nivel Básico
+            </div>
+          </div>
+
+          <div class="relative z-10 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center text-base sm:text-lg">
+            <div class="lg:col-span-6 flex flex-col gap-3">
+              <p class="leading-relaxed">
+                Para subir de la acera a la puerta de su casa Camila debe subir cinco escalones; ella puede hacerlo subiendo un escalón o dos escalones a la vez.
+              </p>
+              <p class="font-bold text-lg sm:text-xl text-[#4a6fa5]">
+                El número de formas distintas en que Camila puede subir los escalones es:
+              </p>
+              <div class="grid grid-cols-2 gap-2.5 mt-1 font-bold">
+                <div class="px-3.5 py-2 rounded-2xl bg-white border-2 border-[#1e1e24]"><span class="text-[#e5865a] mr-2">A.</span> 10</div>
+                <div class="px-3.5 py-2 rounded-2xl bg-white border-2 border-[#1e1e24]"><span class="text-[#e5865a] mr-2">B.</span> 8</div>
+                <div class="px-3.5 py-2 rounded-2xl bg-white border-2 border-[#1e1e24]"><span class="text-[#e5865a] mr-2">C.</span> 6</div>
+                <div class="px-3.5 py-2 rounded-2xl bg-white border-2 border-[#1e1e24]"><span class="text-[#e5865a] mr-2">D.</span> 5</div>
+              </div>
+            </div>
+
+            <div class="lg:col-span-6 doodle-card p-5 bg-white flex flex-col items-center">
+              ${renderEscaleraSVG(5)}
+              <span class="text-base font-bold text-slate-600">de 1 en 1 o de 2 en 2</span>
+            </div>
+          </div>
+        `
+      },
+
+      // 13: Ejercicio 3 - Solución
+      {
+        label: "13. Ejercicio 3: Solución",
+        render: () => `
+          ${PASTEL_BLOBS}
+          <div class="relative z-10 flex-1 flex flex-col items-center justify-center gap-4 my-auto">
+            <div class="doodle-card p-6 bg-white w-full max-w-3xl space-y-3 text-lg sm:text-xl font-bold">
+              ${[
+                { esc: "1 escalón", num: 1, det: "1", hi: false },
+                { esc: "2 escalones", num: 2, det: "1+1 · 2", hi: false },
+                { esc: "3 escalones", num: 3, det: "1+1+1 · 1+2 · 2+1", hi: false },
+                { esc: "4 escalones", num: 5, det: "3 + 2 = 5 formas", hi: false },
+                { esc: "5 escalones", num: 8, det: "5 + 3 = 8 formas", hi: true }
+              ].map(r => `
+                <div class="grid grid-cols-12 items-center px-4 py-2 rounded-2xl border-2 border-[#1e1e24] ${r.hi ? "bg-[#cbe8d6]" : "bg-[#fffdf8]"}">
+                  <div class="col-span-4 font-display text-[#1e3a5f]">${r.esc}</div>
+                  <div class="col-span-2 font-display text-2xl text-center ${r.hi ? "text-[#2d8a56]" : "text-[#d97724]"}">${r.num}</div>
+                  <div class="col-span-6 text-slate-600">${r.det}</div>
+                </div>
+              `).join("")}
+            </div>
+
+            <p class="font-display text-lg sm:text-xl font-bold text-[#1e3a5f]">
+              El último paso es de 1 (vienes del 4) o de 2 (vienes del 3):
+            </p>
+            <div class="px-6 py-2 rounded-full bg-[#c9e29b]/70 border-2 border-[#1e1e24] text-center font-bold text-lg sm:text-2xl text-[#2d8a56]">
+              formas(5) = formas(4) + formas(3) = 5 + 3 = 8 &nbsp;→&nbsp; Respuesta: B. 8
+            </div>
+          </div>
+        `
+      },
+
+      // 14: Ejercicio 4 - Enunciado (Las diagonales de Pascal)
+      {
+        label: "14. Ejercicio 4: Enunciado",
+        render: () => `
+          ${PASTEL_BLOBS}
+          <div class="relative z-10 w-full bg-[#ffe58f] text-[#1e1e24] rounded-2xl px-4 py-3 border-2 border-[#1e1e24] flex flex-wrap items-center justify-between gap-2 mb-2">
+            <div class="font-display text-lg sm:text-2xl font-bold">
+              EJERCICIO 4 · Las diagonales de Pascal
+            </div>
+            <div class="text-sm sm:text-base font-bold bg-white px-3 py-0.5 rounded-full border-2 border-[#1e1e24]">
+              Fibonacci escondido | Nivel Intermedio
+            </div>
+          </div>
+
+          <div class="relative z-10 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-5 items-center text-base sm:text-lg">
+            <div class="lg:col-span-6 flex flex-col gap-3">
+              <p class="leading-relaxed">
+                Para construir el triángulo de Pascal se escriben unos en los dos lados del triángulo y se completa cada círculo sumando los dos números que tiene encima, como se muestra en la figura.
+              </p>
+              <p class="font-bold text-lg sm:text-xl text-[#4a6fa5]">
+                En las diagonales trazadas, la suma de los números en la diagonal número 10 es:
+              </p>
+              <div class="grid grid-cols-2 gap-2.5 mt-1 font-bold">
+                <div class="px-3.5 py-2 rounded-2xl bg-white border-2 border-[#1e1e24]"><span class="text-[#e5865a] mr-2">A.</span> 55</div>
+                <div class="px-3.5 py-2 rounded-2xl bg-white border-2 border-[#1e1e24]"><span class="text-[#e5865a] mr-2">B.</span> 34</div>
+                <div class="px-3.5 py-2 rounded-2xl bg-white border-2 border-[#1e1e24]"><span class="text-[#e5865a] mr-2">C.</span> 97</div>
+                <div class="px-3.5 py-2 rounded-2xl bg-white border-2 border-[#1e1e24]"><span class="text-[#e5865a] mr-2">D.</span> 88</div>
+              </div>
+            </div>
+
+            <div class="lg:col-span-6 doodle-card p-3 bg-white flex items-center justify-center">
+              ${renderPascalFibonacciSVG(false)}
+            </div>
+          </div>
+        `
+      },
+
+      // 15: Ejercicio 4 - Solución
+      {
+        label: "15. Ejercicio 4: Solución",
+        render: () => `
+          ${PASTEL_BLOBS}
+          <div class="relative z-10 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center my-auto">
+            <div class="lg:col-span-6 doodle-card p-4 bg-white flex items-center justify-center">
+              ${renderPascalFibonacciSVG(true)}
+            </div>
+
+            <div class="lg:col-span-6 doodle-card p-6 bg-white space-y-4 text-center">
+              <p class="font-display text-2xl font-bold text-[#1e3a5f]">
+                Sumas de cada diagonal:
+              </p>
+              <p class="font-display text-2xl font-bold text-[#d97724]">
+                1, 1, 2, 3, 5, 8, 13, 21, 34, 55
+              </p>
+              <p class="font-display text-xl font-bold text-[#2d8a56]">
+                ¡Son los números de Fibonacci!
+              </p>
+              <div class="px-6 py-2.5 rounded-full bg-[#c9e29b]/70 border-2 border-[#1e1e24] font-display text-2xl font-bold text-[#2d8a56]">
+                Diagonal 10 = 55 &nbsp;→&nbsp; Respuesta: A. 55
+              </div>
+            </div>
+          </div>
+        `
+      },
+
+      // 16: Ejercicio 5 - Enunciado (El término par)
+      {
+        label: "16. Ejercicio 5: Enunciado",
+        render: () => `
+          ${PASTEL_BLOBS}
+          <div class="relative z-10 w-full bg-[#ffe58f] text-[#1e1e24] rounded-2xl px-4 py-3 border-2 border-[#1e1e24] flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div class="font-display text-lg sm:text-2xl font-bold">
+              EJERCICIO 5 · El término par
+            </div>
+            <div class="text-sm sm:text-base font-bold bg-white px-3 py-0.5 rounded-full border-2 border-[#1e1e24]">
+              Propiedades | Nivel Intermedio
+            </div>
+          </div>
+
+          <div class="relative z-10 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-5 items-center text-base sm:text-lg">
+            <div class="lg:col-span-6 flex flex-col gap-2.5">
+              <p class="leading-relaxed">
+                La sucesión de Fibonacci se construye así: el primer y segundo términos son <strong>F₀ = 1</strong> y <strong>F₁ = 1</strong>. El tercer término es <strong>F₂ = F₀ + F₁ = 2</strong>, luego <strong>F₃ = F₁ + F₂ = 3</strong>, y así sucesivamente como muestra la tabla.
+              </p>
+              <p class="font-bold text-lg sm:text-xl text-[#4a6fa5]">
+                De las opciones a continuación, el único término que corresponderá a un número par es:
+              </p>
+              <div class="grid grid-cols-2 gap-2.5 mt-1 font-bold">
+                <div class="px-3.5 py-2 rounded-2xl bg-white border-2 border-[#1e1e24]"><span class="text-[#e5865a] mr-2">A.</span> F₁₅</div>
+                <div class="px-3.5 py-2 rounded-2xl bg-white border-2 border-[#1e1e24]"><span class="text-[#e5865a] mr-2">B.</span> F₂₂</div>
+                <div class="px-3.5 py-2 rounded-2xl bg-white border-2 border-[#1e1e24]"><span class="text-[#e5865a] mr-2">C.</span> F₄₄</div>
+                <div class="px-3.5 py-2 rounded-2xl bg-white border-2 border-[#1e1e24]"><span class="text-[#e5865a] mr-2">D.</span> F₅₂</div>
+              </div>
+            </div>
+
+            <div class="lg:col-span-6 doodle-card p-5 bg-white">
+              <table class="w-full text-center border-collapse border-2 border-[#1e3a5f] text-lg font-bold">
+                <tbody>
+                  <tr>
+                    ${[1, 1, 2, 3, 5, 8, 13, 21, 34].map(v => `<td class="py-3 px-2 border border-[#1e3a5f] font-display text-xl text-[#1e3a5f]">${v}</td>`).join("")}
+                  </tr>
+                  <tr class="bg-[#eef7ff]">
+                    ${["F₀", "F₁", "F₂", "F₃", "F₄", "F₅", "F₆", "F₇", "F₈"].map(f => `<td class="py-2.5 px-2 border border-[#1e3a5f] font-display text-[#4a6fa5]">${f}</td>`).join("")}
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `
+      },
+
+      // 17: Ejercicio 5 - Solución
+      {
+        label: "17. Ejercicio 5: Solución",
+        render: () => `
+          ${PASTEL_BLOBS}
+          <div class="relative z-10 flex-1 flex flex-col items-center justify-center gap-4 my-auto">
+            <div class="doodle-card p-5 bg-white w-full max-w-5xl">
+              <div class="grid grid-cols-12 gap-1.5 text-center">
+                ${[
+                  [1, "F₀"], [1, "F₁"], [2, "F₂"], [3, "F₃"],
+                  [5, "F₄"], [8, "F₅"], [13, "F₆"], [21, "F₇"],
+                  [34, "F₈"], [55, "F₉"], [89, "F₁₀"], [144, "F₁₁"]
+                ].map(([val, sub]) => {
+                  const isEven = val % 2 === 0;
+                  const bg = isEven ? "bg-[#cbe8d6]" : "bg-[#fde6d2]";
+                  return `
+                    <div class="flex flex-col gap-1">
+                      <div class="py-2.5 rounded-xl border-2 border-[#1e293b] font-display text-lg font-bold ${bg}">${val}</div>
+                      <div class="py-2 rounded-xl border-2 border-[#1e293b] font-display text-base font-bold ${bg}">${sub}</div>
+                      <span class="font-display text-base font-bold ${isEven ? "text-[#2d8a56]" : "text-[#d97724]"}">${isEven ? "P" : "I"}</span>
+                    </div>
+                  `;
+                }).join("")}
+              </div>
+            </div>
+
+            <p class="font-display text-xl font-bold text-[#1e3a5f]">
+              impar, impar, PAR... (se repite cada 3) &nbsp;·&nbsp; Pares: F₂, F₅, F₈, F₁₁... (residuo 2 al dividir entre 3)
+            </p>
+            <div class="px-6 py-2 rounded-full bg-[#c9e29b]/70 border-2 border-[#1e1e24] text-center font-bold text-lg sm:text-2xl text-[#2d8a56]">
+              44 = 3 × 14 + 2 &nbsp;→&nbsp; F₄₄ es par &nbsp;(Respuesta: C. F₄₄)
+            </div>
+          </div>
+        `
+      },
+
+      // 18: Ejercicio 6 - Enunciado (El camino de diagonales)
+      {
+        label: "18. Ejercicio 6: Enunciado",
+        render: () => `
+          ${PASTEL_BLOBS}
+          <div class="relative z-10 w-full bg-[#ffe58f] text-[#1e1e24] rounded-2xl px-4 py-3 border-2 border-[#1e1e24] flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div class="font-display text-lg sm:text-2xl font-bold">
+              EJERCICIO 6 · El camino de diagonales
+            </div>
+            <div class="text-sm sm:text-base font-bold bg-white px-3 py-0.5 rounded-full border-2 border-[#1e1e24]">
+              Fibonacci en geometría | Nivel Intermedio
+            </div>
+          </div>
+
+          <div class="relative z-10 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-5 items-center text-base sm:text-lg">
+            <div class="lg:col-span-6 flex flex-col gap-3">
+              <p class="leading-relaxed">
+                La figura corresponde a una representación geométrica de la sucesión de Fibonacci 1, 1, 2, 3, 5, 8, 13... Los valores indicados en cada uno de los cuadros corresponden a la longitud de sus lados.
+              </p>
+              <p class="font-bold text-lg sm:text-xl text-[#4a6fa5]">
+                La longitud del camino resaltado, formado por las diagonales de estos cuadrados, es igual a:
+              </p>
+              <div class="grid grid-cols-2 gap-2.5 mt-1 font-bold">
+                <div class="px-3.5 py-2 rounded-2xl bg-white border-2 border-[#1e1e24]"><span class="text-[#e5865a] mr-2">A.</span> 2√2 + 40</div>
+                <div class="px-3.5 py-2 rounded-2xl bg-white border-2 border-[#1e1e24]"><span class="text-[#e5865a] mr-2">B.</span> 22√2</div>
+                <div class="px-3.5 py-2 rounded-2xl bg-white border-2 border-[#1e1e24]"><span class="text-[#e5865a] mr-2">C.</span> 44√2</div>
+                <div class="px-3.5 py-2 rounded-2xl bg-white border-2 border-[#1e1e24]"><span class="text-[#e5865a] mr-2">D.</span> 33√2</div>
+              </div>
+            </div>
+
+            <div class="lg:col-span-6 doodle-card p-4 bg-white flex items-center justify-center">
+              ${renderFibonacciRectSVG("diag-plain")}
+            </div>
+          </div>
+        `
+      },
+
+      // 19: Ejercicio 6 - Solución
+      {
+        label: "19. Ejercicio 6: Solución",
+        render: () => `
+          ${PASTEL_BLOBS}
+          <div class="relative z-10 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center my-auto">
+            <div class="lg:col-span-6 doodle-card p-5 bg-white flex items-center justify-center">
+              ${renderFibonacciRectSVG("diag-color")}
+            </div>
+
+            <div class="lg:col-span-6 doodle-card p-6 bg-white space-y-4 text-center">
+              <p class="font-display text-xl font-bold text-[#1e3a5f]">
+                Diagonal de un cuadrado de lado s = <span class="text-[#d97724]">s√2</span>
+              </p>
+              <p class="font-display text-2xl font-bold text-[#1e3a5f]">
+                (1 + 1 + 2 + 3 + 5 + 8 + 13)√2
+              </p>
+              <p class="text-lg font-bold text-slate-600">
+                Truco de suma: después de 13 vienen 21 y 34 → <strong>34 − 1 = 33</strong>
+              </p>
+              <div class="px-6 py-2.5 rounded-full bg-[#c9e29b]/70 border-2 border-[#1e1e24] font-display text-2xl font-bold text-[#2d8a56]">
+                Camino = 33√2 &nbsp;→&nbsp; Respuesta: D. 33√2
+              </div>
+            </div>
+          </div>
+        `
+      },
+
+      // 20: Ejercicio 7 - Enunciado (Cinco términos con a = e = 9)
+      {
+        label: "20. Ejercicio 7: Enunciado",
+        render: () => `
+          ${PASTEL_BLOBS}
+          <div class="relative z-10 w-full bg-[#ffe58f] text-[#1e1e24] rounded-2xl px-4 py-3 border-2 border-[#1e1e24] flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div class="font-display text-lg sm:text-2xl font-bold">
+              EJERCICIO 7 · Cinco términos con a = e = 9
+            </div>
+            <div class="text-sm sm:text-base font-bold bg-white px-3 py-0.5 rounded-full border-2 border-[#1e1e24]">
+              Sucesión tipo Fibonacci | Nivel Avanzado
+            </div>
+          </div>
+
+          <div class="relative z-10 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center text-base sm:text-lg">
+            <div class="lg:col-span-6 flex flex-col gap-3">
+              <p class="leading-relaxed">
+                Se tienen los primeros cinco términos de una secuencia <strong>a, b, c, d y e</strong>, en donde se conoce que, a partir del tercer término, <strong>c</strong>, cada término es el resultado de la suma de los dos términos anteriores. También se sabe que <strong>a = e = 9</strong>.
+              </p>
+              <p class="font-bold text-lg sm:text-xl text-[#4a6fa5]">
+                La suma de los términos a + b + c + d + e es:
+              </p>
+              <div class="grid grid-cols-2 gap-2.5 mt-1 font-bold">
+                <div class="px-3.5 py-2 rounded-2xl bg-white border-2 border-[#1e1e24]"><span class="text-[#e5865a] mr-2">A.</span> 24</div>
+                <div class="px-3.5 py-2 rounded-2xl bg-white border-2 border-[#1e1e24]"><span class="text-[#e5865a] mr-2">B.</span> 27</div>
+                <div class="px-3.5 py-2 rounded-2xl bg-white border-2 border-[#1e1e24]"><span class="text-[#e5865a] mr-2">C.</span> 66</div>
+                <div class="px-3.5 py-2 rounded-2xl bg-white border-2 border-[#1e1e24]"><span class="text-[#e5865a] mr-2">D.</span> 30</div>
+              </div>
+            </div>
+
+            <div class="lg:col-span-6 doodle-card p-6 bg-white flex flex-col items-center gap-4">
+              <div class="grid grid-cols-5 gap-2.5 w-full">
+                ${[
+                  ["a", "9"],
+                  ["b", "?"],
+                  ["c", "?"],
+                  ["d", "?"],
+                  ["e", "9"]
+                ].map(([h, v]) => `
+                  <div class="border-2 border-[#1e3a5f] rounded-xl overflow-hidden text-center">
+                    <div class="bg-[#eef7ff] py-1.5 font-display font-bold text-[#1e3a5f] border-b-2 border-[#1e3a5f]">${h}</div>
+                    <div class="py-4 font-display text-2xl font-bold ${v === "?" ? "text-[#d97724]" : "text-[#1e3a5f]"}">${v}</div>
+                  </div>
+                `).join("")}
+              </div>
+              <p class="font-display text-lg font-bold text-[#4a6fa5]">
+                c = a + b &nbsp;·&nbsp; d = b + c &nbsp;·&nbsp; e = c + d
+              </p>
+            </div>
+          </div>
+        `
+      },
+
+      // 21: Ejercicio 7 - Solución
+      {
+        label: "21. Ejercicio 7: Solución",
+        render: () => `
+          ${PASTEL_BLOBS}
+          <div class="relative z-10 flex-1 flex flex-col items-center justify-center gap-4 my-auto">
+            <div class="doodle-card p-6 bg-white w-full max-w-4xl space-y-4">
+              <div class="grid grid-cols-5 gap-3">
+                ${[
+                  ["a", "9"],
+                  ["b", "b"],
+                  ["c", "9 + b"],
+                  ["d", "9 + 2b"],
+                  ["e", "18 + 3b"]
+                ].map(([h, expr]) => `
+                  <div class="border-2 border-[#1e3a5f] rounded-xl overflow-hidden text-center">
+                    <div class="bg-[#eef7ff] py-1.5 font-display font-bold text-[#1e3a5f] border-b-2 border-[#1e3a5f]">${h}</div>
+                    <div class="py-3 font-display text-xl font-bold text-[#1e3a5f]">${expr}</div>
+                  </div>
+                `).join("")}
+              </div>
+
+              <p class="text-center font-display text-xl sm:text-2xl font-bold text-[#1e3a5f]">
+                e = 18 + 3b = 9 &nbsp;→&nbsp; 3b = −9 &nbsp;→&nbsp; <span class="text-[#d97724]">b = −3</span>
+              </p>
+
+              <div class="grid grid-cols-5 gap-3">
+                ${["9", "−3", "6", "3", "9"].map(val => `
+                  <div class="py-3 rounded-xl bg-[#cbe8d6] border-2 border-[#1e293b] text-center font-display text-2xl font-bold text-[#2d8a56]">
+                    ${val}
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+
+            <div class="px-6 py-2 rounded-full bg-[#c9e29b]/70 border-2 border-[#1e1e24] text-center font-bold text-lg sm:text-2xl text-[#2d8a56]">
+              9 − 3 + 6 + 3 + 9 = 24 &nbsp;→&nbsp; Respuesta: A. 24
+            </div>
+          </div>
+        `
+      },
+
+      // 22: Refuerzo 8 - Enunciado (Multiplicar los dos anteriores)
+      {
+        label: "22. Refuerzo 8: Enunciado",
+        render: () => `
+          ${PASTEL_BLOBS}
+          <div class="relative z-10 w-full bg-[#fca378] text-[#1e1e24] rounded-2xl px-4 py-3 border-2 border-[#1e1e24] flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div class="font-display text-lg sm:text-2xl font-bold">
+              REFUERZO 8 · Multiplicar los dos anteriores
+            </div>
+            <div class="text-sm sm:text-base font-bold bg-white px-3 py-0.5 rounded-full border-2 border-[#1e1e24]">
+              Primo de Fibonacci (producto) | Nivel Avanzado
+            </div>
+          </div>
+
+          <div class="relative z-10 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center text-base sm:text-lg">
+            <div class="lg:col-span-6 flex flex-col gap-3">
+              <p class="leading-relaxed">
+                En la secuencia dada, que comienza con <strong>7, 2, 14, ...</strong>, a partir del cuarto término, cada número se obtiene al multiplicar los dos anteriores.
+              </p>
+              <p class="font-bold text-lg sm:text-xl text-[#4a6fa5]">
+                El dígito de las unidades del número que ocupa el puesto 100 de esta secuencia es:
+              </p>
+              <div class="grid grid-cols-2 gap-2.5 mt-1 font-bold">
+                <div class="px-3.5 py-2 rounded-2xl bg-white border-2 border-[#1e1e24]"><span class="text-[#e5865a] mr-2">A.</span> 2</div>
+                <div class="px-3.5 py-2 rounded-2xl bg-white border-2 border-[#1e1e24]"><span class="text-[#e5865a] mr-2">B.</span> 4</div>
+                <div class="px-3.5 py-2 rounded-2xl bg-white border-2 border-[#1e1e24]"><span class="text-[#e5865a] mr-2">C.</span> 6</div>
+                <div class="px-3.5 py-2 rounded-2xl bg-white border-2 border-[#1e1e24]"><span class="text-[#e5865a] mr-2">D.</span> 8</div>
+              </div>
+            </div>
+
+            <div class="lg:col-span-6 doodle-card p-6 bg-white flex flex-col items-center gap-4">
+              <div class="flex items-center gap-3">
+                ${[
+                  ["1", "7"],
+                  ["2", "2"],
+                  ["3", "14"],
+                  ["4", "28"],
+                  ["...", "?"]
+                ].map(([pos, val]) => `
+                  <div class="flex flex-col items-center">
+                    <span class="text-sm font-bold text-slate-500 mb-1">${pos}</span>
+                    <div class="w-16 h-16 rounded-2xl bg-[#fef3c7] border-2 border-[#1e293b] font-display text-2xl font-bold flex items-center justify-center text-[#1e3a5f]">${val}</div>
+                  </div>
+                `).join("")}
+              </div>
+              <p class="font-display text-lg font-bold text-[#d97724] text-center">
+                cada término = producto de los dos anteriores
+              </p>
+            </div>
+          </div>
+        `
+      },
+
+      // 23: Refuerzo 8 - Solución
+      {
+        label: "23. Refuerzo 8: Solución",
+        render: () => `
+          ${PASTEL_BLOBS}
+          <div class="relative z-10 flex-1 flex flex-col items-center justify-center gap-4 my-auto">
+            <div class="doodle-card p-6 bg-white w-full max-w-5xl space-y-3">
+              <p class="text-center font-display text-lg font-bold text-slate-600">
+                Solo miramos la cifra de las unidades en cada puesto:
+              </p>
+              <table class="w-full text-center border-collapse border-2 border-[#1e3a5f] font-bold">
+                <thead>
+                  <tr class="bg-[#eef7ff] font-display text-base text-[#1e3a5f]">
+                    <th class="py-2 px-2 border border-[#1e3a5f]">Puesto</th>
+                    ${Array.from({ length: 14 }, (_, i) => `<th class="py-2 px-2 border border-[#1e3a5f]">${i + 1}</th>`).join("")}
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr class="font-display text-xl">
+                    <td class="py-2.5 px-2 border border-[#1e3a5f] bg-[#eef7ff] text-base text-[#1e3a5f]">Unidades</td>
+                    ${[7, 2, 4, 8, 2, 6, 2, 2, 4, 8, 2, 6, 2, 2].map((u, idx) => {
+                      let bg = "bg-white text-slate-500";
+                      if (idx >= 2 && idx <= 7) bg = "bg-[#fde6d2] text-[#1e3a5f]";
+                      if (idx >= 8 && idx <= 13) bg = "bg-[#cbe8d6] text-[#1e3a5f]";
+                      return `<td class="py-2.5 px-2 border border-[#1e3a5f] ${bg}">${u}</td>`;
+                    }).join("")}
+                  </tr>
+                </tbody>
+              </table>
+              <p class="text-center font-display text-xl font-bold text-[#1e3a5f] pt-1">
+                El bloque <span class="text-[#d97724]">4, 8, 2, 6, 2, 2</span> (ciclo de 6) se repite desde el puesto 3
+              </p>
+            </div>
+
+            <div class="px-6 py-2 rounded-full bg-[#c9e29b]/70 border-2 border-[#1e1e24] text-center font-bold text-lg sm:text-2xl text-[#2d8a56]">
+              (100 − 3) = 97 = 6 × 16 + 1 &nbsp;→&nbsp; 2.ª posición del ciclo: 8 &nbsp;(Respuesta: D. 8)
+            </div>
+          </div>
+        `
+      },
+
+      // 24: Escena 7 - Cierre: Resumen y Reto
+      {
+        label: "24. Cierre: Resumen y Reto",
+        render: () => `
+          ${PASTEL_BLOBS}
+          <div class="relative z-10 flex-1 flex flex-col justify-between gap-5">
+            ${heroDesignBlock("Números de Fibonacci: resumen y reto", "", true)}
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center my-auto">
+              <div class="lg:col-span-5 doodle-card p-5 bg-white space-y-3">
+                <p class="text-sm uppercase font-bold text-[#4a6fa5]">Tres ideas clave</p>
+                <div class="p-3 rounded-2xl bg-[#fffbeb] border-2 border-[#1e1e24] font-display text-base sm:text-lg font-bold">
+                  1. Cada término = suma de los dos anteriores
+                </div>
+                <div class="p-3 rounded-2xl bg-[#eef7ff] border-2 border-[#1e1e24] font-display text-base sm:text-lg font-bold">
+                  2. Se esconde en escaleras, palabras, espirales y Pascal
+                </div>
+                <div class="p-3 rounded-2xl bg-[#f4faed] border-2 border-[#1e1e24] font-display text-base sm:text-lg font-bold">
+                  3. Un par cada 3 · Suma = siguiente al siguiente − 1
+                </div>
+              </div>
+
+              <div class="lg:col-span-7 kawaii-dashed-box p-6 sm:p-8">
+                <div class="inline-block px-3.5 py-1 rounded-full bg-[#f7b8c8] text-[#1e1e24] border-2 border-[#1e1e24] font-bold text-sm mb-3">
+                  RETO FINAL
+                </div>
+                <p class="font-bold text-xl sm:text-2xl leading-relaxed text-[#1e1e24]">
+                  ¿De cuántas formas se puede subir una escalera de 8 escalones, si se sube de 1 en 1 o de 2 en 2?
+                </p>
+              </div>
+            </div>
+
+            <div class="flex justify-between items-end -mb-2">
+              ${CUTE_ART.cuteCrayonNote}
+              ${CUTE_ART.pastelNotebook}
+            </div>
+          </div>
+        `
+      }
+    ];
+
+    let currentSlide = 0;
+
+    const slideContainer = document.getElementById("slideContainer");
+    const slideCounter = document.getElementById("slideCounter");
+    const slideJump = document.getElementById("slideJump");
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const touchZone = document.getElementById("touchZone");
+
+    // Poblar selector desplegable
+    slides.forEach((s, idx) => {
+      const opt = document.createElement("option");
+      opt.value = idx;
+      opt.textContent = s.label;
+      slideJump.appendChild(opt);
+    });
+
+    function renderSlide(index) {
+      try {
+        currentSlide = Math.max(0, Math.min(index, slides.length - 1));
+        slideContainer.classList.remove("slide-enter");
+        void slideContainer.offsetWidth;
+        slideContainer.innerHTML = slides[currentSlide].render();
+        slideContainer.classList.add("slide-enter");
+
+        slideCounter.textContent = `${currentSlide + 1} / ${slides.length}`;
+        slideJump.value = currentSlide;
+
+        prevBtn.disabled = currentSlide === 0;
+        nextBtn.disabled = currentSlide === slides.length - 1;
+        prevBtn.classList.toggle("opacity-45", currentSlide === 0);
+        nextBtn.classList.toggle("opacity-45", currentSlide === slides.length - 1);
+      } catch (err) {
+        slideContainer.innerHTML = `
+          <div class="p-6 text-center text-[#e55b52] font-bold">
+            Error al cargar la diapositiva.
+          </div>
+        `;
+      }
+    }
+
+    prevBtn.addEventListener("click", () => renderSlide(currentSlide - 1));
+    nextBtn.addEventListener("click", () => renderSlide(currentSlide + 1));
+    slideJump.addEventListener("change", (e) => renderSlide(Number(e.target.value)));
+
+    // Soporte de teclado
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight" || e.key === "PageDown") {
+        renderSlide(currentSlide + 1);
+      } else if (e.key === "ArrowLeft" || e.key === "PageUp") {
+        renderSlide(currentSlide - 1);
+      }
+    });
+
+    // Soporte táctil por deslizamiento horizontal
+    let touchStartX = 0;
+    let touchStartY = 0;
+
+    touchZone.addEventListener("touchstart", (e) => {
+      if (e.touches.length === 1) {
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+      }
+    }, { passive: true });
+
+    touchZone.addEventListener("touchend", (e) => {
+      if (e.changedTouches.length === 1) {
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        const dy = e.changedTouches[0].clientY - touchStartY;
+        if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+          if (dx < 0) renderSlide(currentSlide + 1);
+          else renderSlide(currentSlide - 1);
+        }
+      }
+    }, { passive: true });
+
+    // Escalado automático para mantener siempre una relación exacta 16:9 (1280 x 720)
+    const STAGE_WIDTH = 1280;
+    const STAGE_HEIGHT = 720;
+    const stageViewport = document.getElementById("stageViewport");
+    const recordModeBtn = document.getElementById("recordModeBtn");
+    const exitRecordBtn = document.getElementById("exitRecordBtn");
+
+    function fitStage16x9() {
+      const style = window.getComputedStyle(touchZone);
+      const padX = parseFloat(style.paddingLeft) + parseFloat(style.paddingRight);
+      const padY = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
+      const availW = Math.max(240, touchZone.clientWidth - padX);
+      const availH = Math.max(135, touchZone.clientHeight - padY);
+
+      const scale = Math.min(availW / STAGE_WIDTH, availH / STAGE_HEIGHT);
+      stageViewport.style.width = `${Math.round(STAGE_WIDTH * scale)}px`;
+      stageViewport.style.height = `${Math.round(STAGE_HEIGHT * scale)}px`;
+      slideContainer.style.transform = `scale(${scale})`;
+    }
+
+    function setRecordingMode(active) {
+      document.body.classList.toggle("recording-mode", active);
+      exitRecordBtn.classList.toggle("hidden", !active);
+      requestAnimationFrame(fitStage16x9);
+    }
+
+    recordModeBtn.addEventListener("click", () => {
+      setRecordingMode(true);
+      if (document.documentElement.requestFullscreen) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      }
+    });
+
+    exitRecordBtn.addEventListener("click", () => {
+      setRecordingMode(false);
+      if (document.fullscreenElement && document.exitFullscreen) {
+        document.exitFullscreen().catch(() => {});
+      }
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && document.body.classList.contains("recording-mode")) {
+        setRecordingMode(false);
+      }
+    });
+
+    document.addEventListener("fullscreenchange", () => {
+      if (!document.fullscreenElement && document.body.classList.contains("recording-mode")) {
+        setRecordingMode(false);
+      }
+      fitStage16x9();
+    });
+
+    window.addEventListener("resize", fitStage16x9);
+    if (window.ResizeObserver) {
+      new ResizeObserver(fitStage16x9).observe(touchZone);
+    }
+
+    // Inicializar primera diapositiva y ajustar proporción 16:9
+    renderSlide(0);
+    fitStage16x9();
+  </script>
+</body>
+</html>
